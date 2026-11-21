@@ -17,7 +17,7 @@
     {
       "binding": "DB",
       "database_name": "lorentzx-queue-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "27da33d1-3d79-4372-be12-ec5f19c6b06a",
       "migrations_dir": "migrations"
     }
   ],
