@@ -358,6 +358,8 @@ export const AdminQueueManager: React.FC<AdminQueueManagerProps> = ({
                         progress={item.progress}
                         color={statusColor}
                         isAnimated={item.status_filter_group === 'in_progress'}
+                        statuses={statuses}
+                        showStepLabels={false}
                       />
                       <input
                         type="range"

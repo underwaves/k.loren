@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Lock, RefreshCw, Sparkles } from 'lucide-react';
+import { ChevronDown, Compass, Lock, RefreshCw, Sparkles } from 'lucide-react';
 import type { PublicQueueResponse } from '../types/api';
 import { LoadingScreen } from '../components/effects/LoadingScreen';
 import { HeaderCard } from '../components/public/HeaderCard';
 import { StatsSection } from '../components/public/StatsSection';
 import { FilterTabKey, QueueFilterBar } from '../components/public/QueueFilterBar';
-import { QueueCard } from '../components/public/QueueCard';
+import { FeaturedActiveCard, QueueCard } from '../components/public/QueueCard';
 import { ContactSection } from '../components/public/ContactSection';
 import { FloatingNav } from '../components/public/FloatingNav';
 import { SleepingSheepSvg } from '../components/svg/SheepIllustration';
@@ -41,9 +41,9 @@ const DEFAULT_DATA: PublicQueueResponse = {
 };
 
 /**
- * หน้าลูกค้า ("/")
- * - แสดง LoadingScreen อย่างน้อย 1.2 วินาทีหรือจนข้อมูลโหลดเสร็จ
- * - อัปเดตข้อมูลอัตโนมัติด้วย polling ทุก 15 วินาที (หยุดเมื่อแท็บไม่ได้เปิดอยู่)
+ * หน้าลูกค้า ("/") — โครงหน้าใหม่ธีม "หอดูดาว" (Celestial Observatory)
+ * - เดสก์ท็อป (≥1024px): 2 คอลัมน์ (ซ้าย sticky: หัวเว็บซุ้มโค้งสมมาตร + วงแหวนสถิติวงเดียว + ป้ายห้อยคิวว่างถัดไป | ขวาเลื่อนได้: กำลังวาดอยู่ตอนนี้ + แผนที่ดาวคิว)
+ * - มือถือ (<1024px): คอลัมน์เดียว
  */
 export const CustomerPage: React.FC<{ onNavigateAdmin: () => void }> = ({
   onNavigateAdmin,
@@ -53,6 +53,7 @@ export const CustomerPage: React.FC<{ onNavigateAdmin: () => void }> = ({
   const [minDelayPassed, setMinDelayPassed] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<FilterTabKey>('all');
   const [listCollapsed, setListCollapsed] = useState(false);
   const [activeSection, setActiveSection] = useState<'home' | 'queues' | 'contact'>('home');
@@ -80,7 +81,6 @@ export const CustomerPage: React.FC<{ onNavigateAdmin: () => void }> = ({
     }
   }, []);
 
-  // โหลดครั้งแรก + จับเวลาขั้นต่ำ 1.2 วินาทีสำหรับหน้าโหลด
   useEffect(() => {
     mountedRef.current = true;
     fetchQueueData(false);
@@ -94,7 +94,7 @@ export const CustomerPage: React.FC<{ onNavigateAdmin: () => void }> = ({
     };
   }, [fetchQueueData]);
 
-  // ระบบ Polling ทุก 15 วินาที (ทำงานเฉพาะเมื่อแท็บเปิดอยู่)
+  // ระบบ Polling ทุก 15 วินาที (หยุดเมื่อแท็บไม่ได้เปิดอยู่)
   useEffect(() => {
     const interval = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -115,7 +115,7 @@ export const CustomerPage: React.FC<{ onNavigateAdmin: () => void }> = ({
     };
   }, [fetchQueueData]);
 
-  // คำนวณจำนวนคิวในแต่ละแท็บ
+  // จำนวนคิวในแต่ละเฟสพระจันทร์
   const tabCounts = useMemo(() => {
     const q = data.queues;
     return {
@@ -126,10 +126,19 @@ export const CustomerPage: React.FC<{ onNavigateAdmin: () => void }> = ({
     };
   }, [data.queues]);
 
-  // กรองรายการคิวตามแท็บและคำค้นหา (ชื่อลูกค้า หรือ เลขคิว หรือ ประเภทงาน)
-  const filteredQueues = useMemo(() => {
+  // ข้อ 4: งานที่กำลังทำ แสดงเป็นการ์ดเด่นขนาดใหญ่ด้านบนสุด ("กำลังวาดอยู่ตอนนี้")
+  const activeSpotlightQueues = useMemo(() => {
+    return data.queues.filter((item) => item.status_filter_group === 'in_progress');
+  }, [data.queues]);
+
+  // รายการคิวในเส้นกลุ่มดาวแนวตั้ง ("แผนที่ดาวคิว")
+  // เมื่ออยู่ที่แท็บ "ทั้งหมด" และไม่ได้ค้นหา ให้แสดง "คิวอื่น" ที่ไม่ได้อยู่ใน "กำลังวาดอยู่ตอนนี้" เพื่อไม่ให้การ์ดซ้ำกัน
+  const filteredConstellationQueues = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return data.queues.filter((item) => {
+      if (activeTab === 'all' && !query && item.status_filter_group === 'in_progress') {
+        return false;
+      }
       if (activeTab !== 'all' && item.status_filter_group !== activeTab) {
         return false;
       }
@@ -148,104 +157,192 @@ export const CustomerPage: React.FC<{ onNavigateAdmin: () => void }> = ({
     <>
       <LoadingScreen visible={showLoadingScreen} shopName={data.settings.shop_name} />
 
-      <div className="relative z-10 max-w-2xl mx-auto px-4 pt-5 pb-28 space-y-5">
-        {/* 1. การ์ดหัวเว็บและกรอบรูปมาสคอต */}
-        <HeaderCard settings={data.settings} />
+      <div className="relative z-10 max-w-6xl mx-auto px-4 pt-3 pb-28">
+        {/* ข้อ 9: เดสก์ท็อป (≥1024px) แบ่ง 2 คอลัมน์: ซ้ายเป็นหอดูดาวแบบ sticky | ขวาเป็นแผนที่ดาวคิวที่เลื่อนได้ */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+          {/* คอลัมน์ซ้าย (Sticky บนเดสก์ท็อป): หัวเว็บฉากท้องฟ้าสมมาตร + วงแหวนสถิติวงเดียว + ป้ายห้อยคิวว่างถัดไป */}
+          <aside className="lg:col-span-5 lg:sticky lg:top-4 self-start space-y-2">
+            <HeaderCard settings={data.settings} />
+            <StatsSection settings={data.settings} stats={data.stats} />
+          </aside>
 
-        {/* 2. การ์ดสถิติ */}
-        <StatsSection settings={data.settings} stats={data.stats} />
+          {/* คอลัมน์ขวา (Scrollable): กำลังวาดอยู่ตอนนี้ + ตัวกรองเฟสพระจันทร์ + แผนที่ดาวคิว + ช่องทางติดต่อ */}
+          <main className="lg:col-span-7 space-y-7 pt-2 lg:pt-4">
+            {/* ข้อ 4: งานที่กำลังทำ — การ์ดเด่นขนาดใหญ่ด้านบนสุด หัวข้อ "กำลังวาดอยู่ตอนนี้" (เลื่อนแนวนอนได้เมื่อมีหลายงาน) */}
+            {activeSpotlightQueues.length > 0 && (
+              <section
+                id="section-active-spotlight"
+                aria-label="กำลังวาดอยู่ตอนนี้"
+                className="space-y-3 scroll-mt-4"
+              >
+                <div className="flex items-center justify-between px-1">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#7FDCE0]" />
+                    <h2 className="text-base sm:text-lg font-heading font-semibold tracking-wide text-[#F6E3A1] gold-glow-text">
+                      กำลังวาดอยู่ตอนนี้
+                    </h2>
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-heading bg-[#7FDCE0]/15 border border-[#7FDCE0]/45 text-[#7FDCE0]">
+                      {activeSpotlightQueues.length} งาน
+                    </span>
+                  </div>
 
-        {/* 3 & 4. ช่องค้นหาและแท็บกรองสถานะ */}
-        <QueueFilterBar
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          counts={tabCounts}
-        />
+                  {activeSpotlightQueues.length > 1 && (
+                    <span className="text-[11px] text-[#9AA8CC]">
+                      เลื่อนซ้าย-ขวาเพื่อดู ✦
+                    </span>
+                  )}
+                </div>
 
-        {/* 5. หัวข้อรายการคิวพับ/ขยายได้ (ตามโครง TODAY'S TASK v ในรูป A) */}
-        <section aria-label="รายการคิวคอมมิชชัน" className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <button
-              type="button"
-              onClick={() => setListCollapsed((prev) => !prev)}
-              aria-expanded={!listCollapsed}
-              className="inline-flex items-center gap-2 text-sm md:text-base font-heading font-semibold tracking-wider uppercase text-[#F6E3A1] hover:text-[#7FDCE0] transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-[#E6C36A]" />
-              <span>TODAY&apos;S TASK · รายการคิว ({filteredQueues.length})</span>
-              <ChevronDown
-                className={`w-4 h-4 text-[#E6C36A] transition-transform duration-200 ${
-                  listCollapsed ? '-rotate-90' : 'rotate-0'
-                }`}
-              />
-            </button>
+                {/* ถ้ามีหลายงานให้เลื่อนแนวนอนได้ (Horizontal Snap Carousel) */}
+                <div
+                  className={
+                    activeSpotlightQueues.length > 1
+                      ? 'flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1'
+                      : 'space-y-4'
+                  }
+                >
+                  {activeSpotlightQueues.map((item) => (
+                    <div
+                      key={item.id}
+                      className={
+                        activeSpotlightQueues.length > 1
+                          ? 'min-w-[88%] sm:min-w-[82%] snap-center shrink-0'
+                          : 'w-full'
+                      }
+                    >
+                      <FeaturedActiveCard
+                        item={item}
+                        dateFormat={data.settings.date_format}
+                        statuses={data.statuses}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
-            <button
-              type="button"
-              onClick={() => fetchQueueData(false)}
-              title="รีเฟรชข้อมูลคิว"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs text-[#9AA8CC] hover:text-[#F6E3A1] bg-[#0B1030]/60 border border-[#E6C36A]/25 transition-colors cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#7FDCE0]' : ''}`} />
-              <span>อัปเดตอัตโนมัติ</span>
-            </button>
-          </div>
+            {/* ข้อ 7: ตัวกรองชิปเฟสพระจันทร์แนวนอน + ปุ่มกล้องดูดาวเปิดช่องค้นหา */}
+            <QueueFilterBar
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              searchOpen={searchOpen}
+              onToggleSearch={() => setSearchOpen((prev) => !prev)}
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              counts={tabCounts}
+            />
 
-          {!listCollapsed && (
-            <div className="space-y-3">
-              {filteredQueues.length > 0 ? (
-                filteredQueues.map((item) => (
-                  <QueueCard
-                    key={item.id}
-                    item={item}
-                    dateFormat={data.settings.date_format}
+            {/* ข้อ 3 & ข้อ 10: รายการงานแบบเส้นกลุ่มดาวแนวตั้ง หัวข้อ "แผนที่ดาวคิว" */}
+            <section aria-label="แผนที่ดาวคิว" className="space-y-4">
+              <div className="flex items-center justify-between px-1">
+                <button
+                  type="button"
+                  onClick={() => setListCollapsed((prev) => !prev)}
+                  aria-expanded={!listCollapsed}
+                  className="inline-flex items-center gap-2 text-base sm:text-lg font-heading font-semibold tracking-wide text-[#F6E3A1] hover:text-[#7FDCE0] transition-colors cursor-pointer"
+                >
+                  <Compass className="w-4 h-4 text-[#E6C36A]" />
+                  <span>แผนที่ดาวคิว ({filteredConstellationQueues.length})</span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#E6C36A] transition-transform duration-200 ${
+                      listCollapsed ? '-rotate-90' : 'rotate-0'
+                    }`}
                   />
-                ))
-              ) : (
-                /* 8. Empty State น่ารัก (แกะนอนหลับใต้ดาว) */
-                <div className="mystic-card-subtle rounded-3xl p-8 text-center flex flex-col items-center justify-center">
-                  <SleepingSheepSvg className="w-36 h-28 mb-2" />
-                  <h3 className="text-base font-heading font-medium text-[#F6E3A1]">
-                    {searchQuery
-                      ? 'ไม่พบคิวที่คุณค้นหาในหมวดนี้'
-                      : 'ยังไม่มีรายการคิวในหมวดนี้'}
-                  </h3>
-                  <p className="mt-1 text-xs text-[#9AA8CC] max-w-xs">
-                    {searchQuery
-                      ? 'ลองตรวจสอบตัวสะกดชื่อลูกค้า หรือเลขคิวใหม่อีกครั้งนะคะ ✦'
-                      : 'น้องแกะกำลังนอนหลับฝันดีใต้หมู่ดาว รอรับคิวใหม่อยู่นะคะ ✦'}
-                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => fetchQueueData(false)}
+                  title="อัปเดตแผนที่ดาว"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs text-[#9AA8CC] hover:text-[#F6E3A1] bg-[#0B1030]/60 border border-[#E6C36A]/25 transition-colors cursor-pointer"
+                >
+                  <RefreshCw
+                    className={`w-3.5 h-3.5 ${
+                      isRefreshing ? 'animate-spin text-[#7FDCE0]' : ''
+                    }`}
+                  />
+                  <span>ซิงก์หอดูดาว</span>
+                </button>
+              </div>
+
+              <p className="text-xs text-[#9AA8CC] px-1 -mt-2">
+                แตะที่ดวงดาวหรือชื่อคิวบนเส้นกลุ่มดาว เพื่อกางดูหลอดหมุดดาว 5 ขั้นตอนและรายละเอียดงาน ✦
+              </p>
+
+              {!listCollapsed && (
+                <div>
+                  {filteredConstellationQueues.length > 0 ? (
+                    /* เส้นกลุ่มดาวแนวตั้ง (Vertical Constellation Timeline) */
+                    <div className="relative ml-4 sm:ml-6 space-y-2">
+                      {/* เส้นทองแนวตั้งเชื่อมดวงดาวแต่ละคิว */}
+                      <div
+                        className="absolute left-0 top-4 bottom-4 w-[1.5px] -translate-x-1/2 pointer-events-none"
+                        style={{
+                          background:
+                            'linear-gradient(180deg, rgba(246,227,161,0.85) 0%, rgba(230,195,106,0.5) 55%, rgba(127,220,224,0.35) 90%, transparent 100%)',
+                          boxShadow: '0 0 8px rgba(230, 195, 106, 0.35)',
+                        }}
+                        aria-hidden="true"
+                      />
+
+                      {filteredConstellationQueues.map((item, idx) => (
+                        <QueueCard
+                          key={item.id}
+                          item={item}
+                          index={idx}
+                          dateFormat={data.settings.date_format}
+                          statuses={data.statuses}
+                          defaultExpanded={idx === 0 && Boolean(searchQuery.trim())}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    /* Empty State แกะนอนหลับใต้ดาว */
+                    <div className="mystic-card-subtle rounded-3xl p-8 text-center flex flex-col items-center justify-center">
+                      <SleepingSheepSvg className="w-36 h-28 mb-2" />
+                      <h3 className="text-base font-heading font-medium text-[#F6E3A1]">
+                        {searchQuery
+                          ? 'ไม่พบดวงดาวคิวที่ส่องหา'
+                          : 'ยังไม่มีดวงดาวคิวในเฟสพระจันทร์นี้'}
+                      </h3>
+                      <p className="mt-1 text-xs text-[#9AA8CC] max-w-xs">
+                        {searchQuery
+                          ? 'ลองตรวจสอบชื่อลูกค้า หรือเลขคิวใหม่อีกครั้งนะคะ ✦'
+                          : 'น้องแกะกำลังนอนหลับฝันดีใต้หมู่ดาว รอรับคิวใหม่อยู่นะคะ ✦'}
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
-          )}
-        </section>
+            </section>
 
-        {/* 6. ส่วนติดต่อ Facebook / Instagram */}
-        <ContactSection settings={data.settings} />
+            {/* ช่องทางติดต่อ Facebook / Instagram */}
+            <ContactSection settings={data.settings} />
 
-        {/* ส่วนท้ายเว็บ + ปุ่มเข้าหลังบ้านสำหรับเจ้าของร้าน */}
-        <footer className="pt-2 pb-4 text-center text-xs text-[#9AA8CC] flex flex-col items-center gap-2">
-          <p>
-            ✦ {data.settings.shop_name} Commission Queue · อัปเดตสถานะอัตโนมัติทุก 15 วินาที ✦
-          </p>
-          <button
-            type="button"
-            onClick={onNavigateAdmin}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] text-[#9AA8CC] hover:text-[#F6E3A1] bg-[#0B1030]/50 border border-[#E6C36A]/20 hover:border-[#E6C36A]/50 transition-all cursor-pointer"
-          >
-            <Lock className="w-3 h-3" />
-            <span>สำหรับเจ้าของร้าน (Admin)</span>
-          </button>
-        </footer>
+            {/* ส่วนท้ายเว็บ + ปุ่มเข้าหลังบ้านสำหรับเจ้าของร้าน */}
+            <footer className="pt-2 pb-4 text-center text-xs text-[#9AA8CC] flex flex-col items-center gap-2">
+              <p>
+                ✦ {data.settings.shop_name} Celestial Observatory · อัปเดตสถานะอัตโนมัติทุก 15 วินาที ✦
+              </p>
+              <button
+                type="button"
+                onClick={onNavigateAdmin}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] text-[#9AA8CC] hover:text-[#F6E3A1] bg-[#0B1030]/50 border border-[#E6C36A]/20 hover:border-[#E6C36A]/50 transition-all cursor-pointer"
+              >
+                <Lock className="w-3 h-3" />
+                <span>สำหรับเจ้าของหอดูดาว (Admin)</span>
+              </button>
+            </footer>
+          </main>
+        </div>
       </div>
 
-      {/* 7. แถบเมนูลอยด้านล่าง */}
+      {/* ข้อ 8: แถบเมนูเต็มความกว้างติดขอบล่าง มีปุ่มดาวกลางหน้าเปิดค้นหา */}
       <FloatingNav
         activeSection={activeSection}
         onSelectSection={setActiveSection}
+        searchOpen={searchOpen}
+        onToggleSearch={() => setSearchOpen((prev) => !prev)}
       />
     </>
   );

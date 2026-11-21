@@ -25,7 +25,7 @@ export default function App() {
   const isAdmin = path === '/admin' || path.startsWith('/admin/');
 
   return (
-    <div className="relative min-h-screen bg-[#0B1030] text-[#F8F5EE] overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#0B1030] text-[#F8F5EE] overflow-x-clip">
       <StarryBackground />
       <StarClickEffect />
 

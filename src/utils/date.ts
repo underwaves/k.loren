@@ -34,7 +34,6 @@ export function formatDisplayDate(
     const actualAD = yearAD >= 2400 ? yearAD - 543 : yearAD;
     return `${dd} ${SHORT_MONTHS_EN[month - 1]} ${actualAD}`;
   }
-  // default: dd/mm/yy_be เช่น 21/11/69
   const yyBE = String(yearBE).slice(-2);
   return `${dd}/${mm}/${yyBE}`;
 }
@@ -64,4 +63,58 @@ export function getDeadlineStatus(
   if (diffDays < 0) return 'overdue';
   if (diffDays <= 4) return 'soon';
   return 'normal';
+}
+
+/**
+ * คำนวณข้อความจำนวนวันที่เหลือสำหรับแสดงคู่กับเส้นลูกศร วันที่สั่ง → เดดไลน์
+ * เช่น "เหลืออีก N วัน", "ครบกำหนดวันนี้", หรือ "เลยกำหนด N วัน"
+ */
+export function getDaysRemainingInfo(
+  deadlineStr: string | null | undefined,
+  isDone: boolean
+): {
+  label: string;
+  tone: 'normal' | 'soon' | 'overdue' | 'done' | 'neutral';
+} {
+  if (isDone) {
+    return { label: 'เสร็จสมบูรณ์', tone: 'done' };
+  }
+  if (!deadlineStr || !deadlineStr.trim()) {
+    return { label: 'ไม่ระบุวันส่ง', tone: 'neutral' };
+  }
+  const clean = deadlineStr.trim().split('T')[0].split(' ')[0];
+  const parts = clean.split('-');
+  if (parts.length !== 3) {
+    return { label: deadlineStr, tone: 'neutral' };
+  }
+
+  let yearAD = parseInt(parts[0], 10);
+  if (yearAD >= 2400) yearAD -= 543;
+  const month = parseInt(parts[1], 10) - 1;
+  const day = parseInt(parts[2], 10);
+
+  const now = new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const targetMidnight = new Date(yearAD, month, day);
+
+  const diffDays = Math.round(
+    (targetMidnight.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24)
+  );
+
+  if (diffDays < 0) {
+    return {
+      label: `เลยกำหนด ${Math.abs(diffDays)} วัน`,
+      tone: 'overdue',
+    };
+  }
+  if (diffDays === 0) {
+    return {
+      label: 'ครบกำหนดวันนี้',
+      tone: 'soon',
+    };
+  }
+  return {
+    label: `เหลืออีก ${diffDays} วัน`,
+    tone: diffDays <= 3 ? 'soon' : 'normal',
+  };
 }

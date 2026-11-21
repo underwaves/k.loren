@@ -217,7 +217,7 @@ export const SiteSettingsForm: React.FC<SiteSettingsFormProps> = ({
 
         <div>
           <label className="block text-xs text-[#F6E3A1] mb-1">
-            คิวถัดไป / วันที่เปิดรับ (NEXT QUEUE)
+            คิวว่างถัดไป / วันที่เปิดรับ
           </label>
           <input
             type="text"
