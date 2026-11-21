@@ -3,9 +3,11 @@ import {
   ExternalLink,
   ListChecks,
   LogOut,
+  Moon,
   Palette,
   RefreshCw,
   Settings,
+  Sun,
 } from 'lucide-react';
 import type {
   AdminQueueItem,
@@ -45,9 +47,11 @@ const DEFAULT_SETTINGS: SiteSettings = {
   updated_at: '',
 };
 
-export const AdminPage: React.FC<{ onNavigatePublic: () => void }> = ({
-  onNavigatePublic,
-}) => {
+export const AdminPage: React.FC<{
+  onNavigatePublic: () => void;
+  themeMode: 'night' | 'day';
+  onToggleTheme: () => void;
+}> = ({ onNavigatePublic, themeMode, onToggleTheme }) => {
   const [authState, setAuthState] = useState<'checking' | 'unauthenticated' | 'authenticated'>('checking');
   const [overview, setOverview] = useState<AdminOverviewResponse>({
     settings: DEFAULT_SETTINGS,
@@ -124,7 +128,28 @@ export const AdminPage: React.FC<{ onNavigatePublic: () => void }> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            title={
+              themeMode === 'day' ? 'สลับเป็นโหมดกลางคืน' : 'สลับเป็นโหมดกลางวันพาสเทล'
+            }
+            className="px-3 py-2.5 rounded-xl bg-[#0B1030]/80 hover:bg-[#1B2A5C] border border-[#E6C36A]/35 text-xs font-heading text-[#F6E3A1] inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            {themeMode === 'day' ? (
+              <>
+                <Moon className="w-3.5 h-3.5 text-[#B9A6F0]" />
+                <span>กลางคืน</span>
+              </>
+            ) : (
+              <>
+                <Sun className="w-3.5 h-3.5 text-[#F6E3A1]" />
+                <span>กลางวันพาสเทล</span>
+              </>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={() => fetchOverview()}

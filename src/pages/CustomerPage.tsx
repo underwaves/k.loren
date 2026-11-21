@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Compass, Lock, RefreshCw, Sparkles } from 'lucide-react';
+import { ChevronDown, Compass, Lock, Moon, RefreshCw, Sparkles, Sun } from 'lucide-react';
 import type { PublicQueueResponse } from '../types/api';
 import { LoadingScreen } from '../components/effects/LoadingScreen';
 import { HeaderCard } from '../components/public/HeaderCard';
@@ -45,9 +45,11 @@ const DEFAULT_DATA: PublicQueueResponse = {
  * - เดสก์ท็อป (≥1024px): 2 คอลัมน์ (ซ้าย sticky: หัวเว็บซุ้มโค้งสมมาตร + วงแหวนสถิติวงเดียว + ป้ายห้อยคิวว่างถัดไป | ขวาเลื่อนได้: กำลังวาดอยู่ตอนนี้ + แผนที่ดาวคิว)
  * - มือถือ (<1024px): คอลัมน์เดียว
  */
-export const CustomerPage: React.FC<{ onNavigateAdmin: () => void }> = ({
-  onNavigateAdmin,
-}) => {
+export const CustomerPage: React.FC<{
+  onNavigateAdmin: () => void;
+  themeMode: 'night' | 'day';
+  onToggleTheme: () => void;
+}> = ({ onNavigateAdmin, themeMode, onToggleTheme }) => {
   const [data, setData] = useState<PublicQueueResponse>(DEFAULT_DATA);
   const [initialLoaded, setInitialLoaded] = useState(false);
   const [minDelayPassed, setMinDelayPassed] = useState(false);
@@ -158,8 +160,29 @@ export const CustomerPage: React.FC<{ onNavigateAdmin: () => void }> = ({
       <LoadingScreen visible={showLoadingScreen} shopName={data.settings.shop_name} />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 pt-3 pb-28">
-        {/* ปุ่มลัดไปหน้าหลังบ้านมุมขวาบน */}
-        <div className="flex justify-end mb-1">
+        {/* แถบปุ่มลัดมุมขวาบน: สลับโหมดกลางวันพาสเทล/กลางคืน + ปุ่มไปหน้าหลังบ้าน */}
+        <div className="flex items-center justify-end gap-2 mb-1">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={
+              themeMode === 'day' ? 'สลับเป็นโหมดกลางคืน' : 'สลับเป็นโหมดกลางวันพาสเทล'
+            }
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-heading text-[#F6E3A1] bg-[#131D47]/85 hover:bg-[#1B2A5C] border border-[#E6C36A]/45 shadow-[0_0_14px_rgba(230,195,106,0.2)] transition-all cursor-pointer"
+          >
+            {themeMode === 'day' ? (
+              <>
+                <Moon className="w-3.5 h-3.5 text-[#B9A6F0]" />
+                <span>โหมดกลางคืน</span>
+              </>
+            ) : (
+              <>
+                <Sun className="w-3.5 h-3.5 text-[#F6E3A1]" />
+                <span>โหมดกลางวัน (พาสเทล)</span>
+              </>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onNavigateAdmin}

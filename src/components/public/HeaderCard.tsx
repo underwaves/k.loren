@@ -141,7 +141,7 @@ export const HeaderCard: React.FC<HeaderCardProps> = ({ settings }) => {
           >
             {/* ซุ้มโค้งชั้นใน */}
             <div
-              className="relative w-full h-full bg-[#0B1030] overflow-hidden flex flex-col items-center justify-center border border-[#F6E3A1]/45"
+              className="mascot-arch-inner relative w-full h-full bg-[#0B1030] overflow-hidden flex flex-col items-center justify-center border border-[#F6E3A1]/45"
               style={{ borderRadius: '74px 74px 16px 16px' }}
             >
               {/* เส้นซุ้มโค้งดาราศาสตร์ด้านใน */}
@@ -196,8 +196,9 @@ export const HeaderCard: React.FC<HeaderCardProps> = ({ settings }) => {
         {/* ป้ายสถานะร้านขนาดเล็กใต้ชื่อ */}
         <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
           <span
-            className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-medium border shadow-sm"
+            className="status-chip inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-medium border shadow-sm"
             style={{
+              ['--chip-color' as string]: stateBadge.textColor,
               backgroundColor: stateBadge.bgColor,
               borderColor: stateBadge.borderColor,
               color: stateBadge.textColor,

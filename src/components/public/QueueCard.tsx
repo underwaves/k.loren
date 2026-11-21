@@ -140,8 +140,9 @@ export const FeaturedActiveCard: React.FC<{
                   {item.customer_display_name}
                 </h3>
                 <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-heading font-medium border"
+                  className="status-chip inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-heading font-medium border"
                   style={{
+                    ['--chip-color' as string]: statusColor,
                     backgroundColor: `${statusColor}22`,
                     borderColor: `${statusColor}77`,
                     color: statusColor,
@@ -319,8 +320,9 @@ export const QueueCard: React.FC<QueueCardProps> = ({
                     {item.customer_display_name}
                   </h3>
                   <span
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-heading font-medium border"
+                    className="status-chip inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-heading font-medium border"
                     style={{
+                      ['--chip-color' as string]: statusColor,
                       backgroundColor: `${statusColor}20`,
                       borderColor: `${statusColor}66`,
                       color: statusColor,
