@@ -62,6 +62,6 @@ export function getDeadlineStatus(
   const diffDays = diffMs / (1000 * 60 * 60 * 24);
 
   if (diffDays < 0) return 'overdue';
-  if (diffDays <= 3) return 'soon';
+  if (diffDays <= 4) return 'soon';
   return 'normal';
 }

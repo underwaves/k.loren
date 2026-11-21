@@ -360,7 +360,7 @@ export const QueueFormModal: React.FC<QueueFormModalProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E6C36A]/20">
+          <div className="sticky bottom-0 -mx-2 px-2 py-3 bg-[#0E1538]/95 backdrop-blur-md flex items-center justify-end gap-2.5 border-t border-[#E6C36A]/25 z-10">
             <button
               type="button"
               onClick={onClose}
