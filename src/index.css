@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-night-deep: #0B1030;
+    --bg-night-mid: #131D47;
+    --bg-night-soft: #1B2A5C;
+    --gold-primary: #E6C36A;
+    --gold-highlight: #F6E3A1;
+    --gold-muted: rgba(230, 195, 106, 0.28);
+    --pastel-mint: #8FD3C0;
+    --pastel-lavender: #B9A6F0;
+    --pastel-turquoise: #7FDCE0;
+    --text-cream: #F8F5EE;
+    --text-soft: #D3DCF2;
+    --text-muted: #9AA8CC;
+    --font-heading: 'Mitr', 'Mali', sans-serif;
+    --font-hand: 'Mali', 'Mitr', sans-serif;
+    --font-body: 'IBM Plex Sans Thai Looped', sans-serif;
+  }
+
+  html {
+    font-family: var(--font-body);
+    background-color: var(--bg-night-deep);
+    color: var(--text-cream);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-heading {
+    font-family: var(--font-heading);
+  }
+
+  .font-hand {
+    font-family: var(--font-hand);
+  }
+}
+
+/* Mystic Night Glass Cards & Gold Rococo Borders */
+.mystic-card {
+  background: linear-gradient(
+    145deg,
+    rgba(27, 42, 92, 0.72) 0%,
+    rgba(14, 21, 56, 0.84) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(230, 195, 106, 0.32);
+  box-shadow:
+    0 12px 32px -8px rgba(5, 8, 26, 0.75),
+    0 0 24px -4px rgba(127, 220, 224, 0.08),
+    inset 0 1px 0 0 rgba(246, 227, 161, 0.22);
+}
+
+.mystic-card-subtle {
+  background: linear-gradient(
+    145deg,
+    rgba(22, 34, 78, 0.62) 0%,
+    rgba(11, 16, 48, 0.75) 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(230, 195, 106, 0.22);
+  box-shadow: 0 8px 24px -6px rgba(5, 8, 26, 0.65);
+}
+
+.gold-glow-text {
+  text-shadow: 0 0 16px rgba(230, 195, 106, 0.45);
+}
+
+.turquoise-glow {
+  box-shadow: 0 0 25px rgba(127, 220, 224, 0.32);
+}
+
+/* Shimmer animation for active progress bars */
+@keyframes starlight-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes gentle-bob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3.5px) rotate(-3deg);
+  }
+}
+
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-halo {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.04);
+  }
+}
+
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: starlight-shimmer 3.2s linear infinite;
+}
+
+.animate-gentle-bob {
+  animation: gentle-bob 2.4s ease-in-out infinite;
+}
+
+.animate-slow-spin {
+  animation: slow-spin 90s linear infinite;
+}
+
+.animate-pulse-halo {
+  animation: pulse-halo 4.5s ease-in-out infinite;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0B1030;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(230, 195, 106, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(230, 195, 106, 0.6);
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-shimmer,
+  .animate-gentle-bob,
+  .animate-slow-spin,
+  .animate-pulse-halo {
+    animation: none !important;
+  }
+}

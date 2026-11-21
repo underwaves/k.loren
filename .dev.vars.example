@@ -1,0 +1,6 @@
+# ตัวอย่างไฟล์ตั้งค่าตัวแปรสภาพแวดล้อมสำหรับรันในเครื่อง (Local Development)
+# คัดลอกไฟล์นี้เป็น .dev.vars แล้วเปลี่ยนค่าด้านล่างตามต้องการ
+# ห้ามนำไฟล์ .dev.vars ที่มีรหัสผ่านจริงขึ้น Git เด็ดขาด
+
+ADMIN_PASSWORD=change-me-admin-password
+SESSION_SECRET=change-me-super-secret-hmac-key-at-least-32-chars
