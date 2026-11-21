@@ -1,0 +1,715 @@
+import { Hono } from 'hono';
+import type {
+  AdminQueueRow,
+  Env,
+  SiteSettingsRow,
+  StatusRow,
+  WorkTypeRow,
+} from '../types';
+import {
+  clearAdminSessionCookie,
+  createSessionToken,
+  requireAdminAuth,
+  setAdminSessionCookie,
+  verifyPasswordConstantTime,
+} from '../auth';
+import {
+  loginSchema,
+  queueCreateSchema,
+  queueQuickPatchSchema,
+  queueUpdateSchema,
+  reorderSchema,
+  siteSettingsUpdateSchema,
+  statusCreateSchema,
+  statusUpdateSchema,
+  workTypeCreateSchema,
+  workTypeUpdateSchema,
+} from '../schemas';
+
+export const adminRoutes = new Hono<{ Bindings: Env }>();
+
+const RATE_LIMIT_WINDOW_SEC = 600; // 10 นาที
+const RATE_LIMIT_MAX_ATTEMPTS = 5; // 5 ครั้ง
+
+function getClientIp(c: { req: { header: (name: string) => string | undefined } }): string {
+  return (
+    c.req.header('CF-Connecting-IP') ||
+    c.req.header('X-Forwarded-For')?.split(',')[0]?.trim() ||
+    '127.0.0.1'
+  );
+}
+
+/**
+ * POST /api/admin/login
+ * ตรวจสอบรหัสผ่านเจ้าของร้านแบบ constant-time + จำกัดการล็อกอินผิด 5 ครั้ง/10 นาทีต่อ IP ใน D1
+ */
+adminRoutes.post('/login', async (c) => {
+  const adminPassword = c.env.ADMIN_PASSWORD;
+  const sessionSecret = c.env.SESSION_SECRET;
+
+  if (!adminPassword || !sessionSecret) {
+    return c.json(
+      {
+        error:
+          'ยังไม่ได้ตั้งค่า ADMIN_PASSWORD หรือ SESSION_SECRET ใน .dev.vars หรือ Wrangler Secret',
+      },
+      500
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const parsed = loginSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'กรุณากรอกรหัสผ่าน' }, 400);
+  }
+
+  const db = c.env.DB;
+  const ip = getClientIp(c);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const cutoffSec = nowSec - RATE_LIMIT_WINDOW_SEC;
+
+  // ล้างประวัติการล็อกอินผิดที่เก่ากว่า 10 นาที
+  await db.prepare('DELETE FROM login_attempts WHERE attempted_at < ?').bind(cutoffSec).run();
+
+  // นับจำนวนครั้งที่ล็อกอินผิดใน 10 นาทีล่าสุด
+  const countRow = await db
+    .prepare('SELECT COUNT(*) as cnt FROM login_attempts WHERE ip = ? AND attempted_at >= ?')
+    .bind(ip, cutoffSec)
+    .first<{ cnt: number }>();
+
+  const attempts = countRow?.cnt ?? 0;
+  if (attempts >= RATE_LIMIT_MAX_ATTEMPTS) {
+    return c.json(
+      {
+        error:
+          'คุณใส่รหัสผ่านผิดเกิน 5 ครั้งภายใน 10 นาที กรุณารอสักครู่แล้วลองใหม่อีกครั้ง',
+      },
+      429
+    );
+  }
+
+  const isMatch = await verifyPasswordConstantTime(parsed.data.password, adminPassword);
+  if (!isMatch) {
+    await db
+      .prepare('INSERT INTO login_attempts (ip, attempted_at) VALUES (?, ?)')
+      .bind(ip, nowSec)
+      .run();
+
+    const remaining = Math.max(0, RATE_LIMIT_MAX_ATTEMPTS - (attempts + 1));
+    return c.json(
+      {
+        error: `รหัสผ่านไม่ถูกต้อง (เหลือโอกาสลองอีก ${remaining} ครั้ง)`,
+      },
+      401
+    );
+  }
+
+  // ล็อกอินสำเร็จ ล้างประวัติการล็อกอินผิดของ IP นี้
+  await db.prepare('DELETE FROM login_attempts WHERE ip = ?').bind(ip).run();
+
+  const token = await createSessionToken(sessionSecret);
+  setAdminSessionCookie(c, token);
+
+  return c.json({ ok: true });
+});
+
+/**
+ * POST /api/admin/logout
+ */
+adminRoutes.post('/logout', (c) => {
+  clearAdminSessionCookie(c);
+  return c.json({ ok: true });
+});
+
+/**
+ * ทุก endpoint ถัดจากนี้ต้องผ่าน middleware ตรวจ session
+ */
+adminRoutes.use('*', requireAdminAuth);
+
+/**
+ * GET /api/admin/overview
+ * ดึงข้อมูลทั้งหมดสำหรับหน้าหลังบ้าน (รวมคอลัมน์ส่วนตัว customer_contact, price, internal_note)
+ */
+adminRoutes.get('/overview', async (c) => {
+  const db = c.env.DB;
+
+  const [settingsRes, statusesRes, workTypesRes, queuesRes] = await Promise.all([
+    db.prepare('SELECT * FROM site_settings WHERE id = 1').first<SiteSettingsRow>(),
+    db
+      .prepare('SELECT * FROM statuses ORDER BY sort_order ASC, id ASC')
+      .all<StatusRow>(),
+    db
+      .prepare('SELECT * FROM work_types ORDER BY sort_order ASC, id ASC')
+      .all<WorkTypeRow>(),
+    db
+      .prepare(
+        `SELECT
+          q.*,
+          w.name AS work_type_name,
+          s.name AS status_name,
+          s.color AS status_color,
+          s.icon AS status_icon,
+          s.filter_group AS status_filter_group
+        FROM queues q
+        LEFT JOIN work_types w ON q.work_type_id = w.id
+        LEFT JOIN statuses s ON q.status_id = s.id
+        WHERE q.is_deleted = 0
+        ORDER BY q.archived ASC, q.sort_order ASC, q.id ASC`
+      )
+      .all<AdminQueueRow>(),
+  ]);
+
+  const queues = queuesRes.results ?? [];
+
+  // คำนวณเลขคิวถัดไปอัตโนมัติ เช่น "07"
+  let maxNum = 0;
+  for (const q of queues) {
+    const numMatch = q.queue_no.match(/\d+/);
+    if (numMatch) {
+      const val = parseInt(numMatch[0], 10);
+      if (!isNaN(val) && val > maxNum) maxNum = val;
+    }
+  }
+  const nextSuggestedQueueNo = String(maxNum + 1).padStart(2, '0');
+
+  return c.json({
+    settings: settingsRes,
+    statuses: statusesRes.results ?? [],
+    work_types: workTypesRes.results ?? [],
+    queues,
+    next_suggested_queue_no: nextSuggestedQueueNo,
+    r2_available: Boolean(c.env.MEDIA),
+  });
+});
+
+/**
+ * POST /api/admin/queues
+ * ลงคิวใหม่
+ */
+adminRoutes.post('/queues', async (c) => {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const parsed = queueCreateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'ข้อมูลคิวไม่ถูกต้อง' }, 400);
+  }
+
+  const data = parsed.data;
+  const db = c.env.DB;
+
+  const maxSortRow = await db
+    .prepare('SELECT COALESCE(MAX(sort_order), 0) AS max_sort FROM queues WHERE is_deleted = 0')
+    .first<{ max_sort: number }>();
+  const nextSort = (maxSortRow?.max_sort ?? 0) + 1;
+
+  const res = await db
+    .prepare(
+      `INSERT INTO queues (
+        queue_no, customer_display_name, customer_contact, work_type_id,
+        detail, order_date, deadline, status_id, progress,
+        price, internal_note, hide_name, sort_order, archived,
+        is_deleted, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, datetime('now'), datetime('now'))`
+    )
+    .bind(
+      data.queue_no,
+      data.customer_display_name,
+      data.customer_contact,
+      data.work_type_id,
+      data.detail,
+      data.order_date,
+      data.deadline,
+      data.status_id,
+      data.progress,
+      data.price,
+      data.internal_note,
+      data.hide_name ? 1 : 0,
+      nextSort,
+      data.archived ? 1 : 0
+    )
+    .run();
+
+  return c.json({ ok: true, id: res.meta.last_row_id }, 201);
+});
+
+/**
+ * PUT /api/admin/queues/:id
+ * แก้ไขข้อมูลคิวทั้งหมด
+ */
+adminRoutes.put('/queues/:id', async (c) => {
+  const id = parseInt(c.req.param('id'), 10);
+  if (isNaN(id)) return c.json({ error: 'รหัสคิวไม่ถูกต้อง' }, 400);
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const parsed = queueUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'ข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const d = parsed.data;
+  const db = c.env.DB;
+
+  const existing = await db
+    .prepare('SELECT * FROM queues WHERE id = ? AND is_deleted = 0')
+    .bind(id)
+    .first<AdminQueueRow>();
+  if (!existing) {
+    return c.json({ error: 'ไม่พบคิวที่ต้องการแก้ไข' }, 404);
+  }
+
+  await db
+    .prepare(
+      `UPDATE queues SET
+        queue_no = ?,
+        customer_display_name = ?,
+        customer_contact = ?,
+        work_type_id = ?,
+        detail = ?,
+        order_date = ?,
+        deadline = ?,
+        status_id = ?,
+        progress = ?,
+        price = ?,
+        internal_note = ?,
+        hide_name = ?,
+        archived = ?,
+        updated_at = datetime('now')
+      WHERE id = ?`
+    )
+    .bind(
+      d.queue_no ?? existing.queue_no,
+      d.customer_display_name ?? existing.customer_display_name,
+      d.customer_contact ?? existing.customer_contact,
+      d.work_type_id !== undefined ? d.work_type_id : existing.work_type_id,
+      d.detail ?? existing.detail,
+      d.order_date ?? existing.order_date,
+      d.deadline ?? existing.deadline,
+      d.status_id !== undefined ? d.status_id : existing.status_id,
+      d.progress ?? existing.progress,
+      d.price ?? existing.price,
+      d.internal_note ?? existing.internal_note,
+      d.hide_name !== undefined ? (d.hide_name ? 1 : 0) : existing.hide_name,
+      d.archived !== undefined ? (d.archived ? 1 : 0) : existing.archived,
+      id
+    )
+    .run();
+
+  return c.json({ ok: true });
+});
+
+/**
+ * PATCH /api/admin/queues/:id/quick
+ * ปรับ % ด่วน / เปลี่ยนสถานะด่วน / ทำเครื่องหมายเสร็จ / archive / ซ่อนชื่อ
+ */
+adminRoutes.patch('/queues/:id/quick', async (c) => {
+  const id = parseInt(c.req.param('id'), 10);
+  if (isNaN(id)) return c.json({ error: 'รหัสคิวไม่ถูกต้อง' }, 400);
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const parsed = queueQuickPatchSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'ข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const d = parsed.data;
+  const db = c.env.DB;
+  const existing = await db
+    .prepare('SELECT * FROM queues WHERE id = ? AND is_deleted = 0')
+    .bind(id)
+    .first<AdminQueueRow>();
+
+  if (!existing) {
+    return c.json({ error: 'ไม่พบคิวที่ต้องการอัปเดต' }, 404);
+  }
+
+  await db
+    .prepare(
+      `UPDATE queues SET
+        progress = ?,
+        status_id = ?,
+        archived = ?,
+        hide_name = ?,
+        updated_at = datetime('now')
+      WHERE id = ?`
+    )
+    .bind(
+      d.progress !== undefined ? d.progress : existing.progress,
+      d.status_id !== undefined ? d.status_id : existing.status_id,
+      d.archived !== undefined ? (d.archived ? 1 : 0) : existing.archived,
+      d.hide_name !== undefined ? (d.hide_name ? 1 : 0) : existing.hide_name,
+      id
+    )
+    .run();
+
+  return c.json({ ok: true });
+});
+
+/**
+ * POST /api/admin/queues/reorder
+ * เรียงลำดับคิวใหม่
+ */
+adminRoutes.post('/queues/reorder', async (c) => {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const parsed = reorderSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: 'รายการลำดับไม่ถูกต้อง' }, 400);
+  }
+
+  const db = c.env.DB;
+  const statements = parsed.data.orderedIds.map((queueId, idx) =>
+    db
+      .prepare('UPDATE queues SET sort_order = ? WHERE id = ?')
+      .bind(idx + 1, queueId)
+  );
+  await db.batch(statements);
+
+  return c.json({ ok: true });
+});
+
+/**
+ * DELETE /api/admin/queues/:id
+ * Soft Delete คิว
+ */
+adminRoutes.delete('/queues/:id', async (c) => {
+  const id = parseInt(c.req.param('id'), 10);
+  if (isNaN(id)) return c.json({ error: 'รหัสคิวไม่ถูกต้อง' }, 400);
+
+  await c.env.DB.prepare(
+    "UPDATE queues SET is_deleted = 1, updated_at = datetime('now') WHERE id = ?"
+  )
+    .bind(id)
+    .run();
+
+  return c.json({ ok: true });
+});
+
+/**
+ * CRUD ประเภทงาน (work_types)
+ */
+adminRoutes.post('/work-types', async (c) => {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const parsed = workTypeCreateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'ข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const db = c.env.DB;
+  const maxSortRow = await db
+    .prepare('SELECT COALESCE(MAX(sort_order), 0) AS max_sort FROM work_types')
+    .first<{ max_sort: number }>();
+  const nextSort = parsed.data.sort_order ?? (maxSortRow?.max_sort ?? 0) + 1;
+
+  const res = await db
+    .prepare('INSERT INTO work_types (name, active, sort_order) VALUES (?, ?, ?)')
+    .bind(parsed.data.name, parsed.data.active ? 1 : 0, nextSort)
+    .run();
+
+  return c.json({ ok: true, id: res.meta.last_row_id }, 201);
+});
+
+adminRoutes.put('/work-types/:id', async (c) => {
+  const id = parseInt(c.req.param('id'), 10);
+  if (isNaN(id)) return c.json({ error: 'รหัสประเภทงานไม่ถูกต้อง' }, 400);
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const parsed = workTypeUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'ข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const db = c.env.DB;
+  const existing = await db
+    .prepare('SELECT * FROM work_types WHERE id = ?')
+    .bind(id)
+    .first<WorkTypeRow>();
+  if (!existing) return c.json({ error: 'ไม่พบประเภทงาน' }, 404);
+
+  await db
+    .prepare('UPDATE work_types SET name = ?, active = ?, sort_order = ? WHERE id = ?')
+    .bind(
+      parsed.data.name ?? existing.name,
+      parsed.data.active !== undefined ? (parsed.data.active ? 1 : 0) : existing.active,
+      parsed.data.sort_order ?? existing.sort_order,
+      id
+    )
+    .run();
+
+  return c.json({ ok: true });
+});
+
+adminRoutes.delete('/work-types/:id', async (c) => {
+  const id = parseInt(c.req.param('id'), 10);
+  if (isNaN(id)) return c.json({ error: 'รหัสประเภทงานไม่ถูกต้อง' }, 400);
+
+  await c.env.DB.prepare('DELETE FROM work_types WHERE id = ?').bind(id).run();
+  return c.json({ ok: true });
+});
+
+adminRoutes.post('/work-types/reorder', async (c) => {
+  const parsed = reorderSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ error: 'ข้อมูลลำดับไม่ถูกต้อง' }, 400);
+
+  const db = c.env.DB;
+  await db.batch(
+    parsed.data.orderedIds.map((id, idx) =>
+      db.prepare('UPDATE work_types SET sort_order = ? WHERE id = ?').bind(idx + 1, id)
+    )
+  );
+  return c.json({ ok: true });
+});
+
+/**
+ * CRUD สถานะงาน (statuses)
+ */
+adminRoutes.post('/statuses', async (c) => {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const parsed = statusCreateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'ข้อมูลสถานะไม่ถูกต้อง' }, 400);
+  }
+
+  const db = c.env.DB;
+  const maxSortRow = await db
+    .prepare('SELECT COALESCE(MAX(sort_order), 0) AS max_sort FROM statuses')
+    .first<{ max_sort: number }>();
+  const nextSort = parsed.data.sort_order ?? (maxSortRow?.max_sort ?? 0) + 1;
+
+  const res = await db
+    .prepare(
+      'INSERT INTO statuses (name, color, icon, filter_group, sort_order) VALUES (?, ?, ?, ?, ?)'
+    )
+    .bind(
+      parsed.data.name,
+      parsed.data.color,
+      parsed.data.icon,
+      parsed.data.filter_group,
+      nextSort
+    )
+    .run();
+
+  return c.json({ ok: true, id: res.meta.last_row_id }, 201);
+});
+
+adminRoutes.put('/statuses/:id', async (c) => {
+  const id = parseInt(c.req.param('id'), 10);
+  if (isNaN(id)) return c.json({ error: 'รหัสสถานะไม่ถูกต้อง' }, 400);
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const parsed = statusUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'ข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const db = c.env.DB;
+  const existing = await db
+    .prepare('SELECT * FROM statuses WHERE id = ?')
+    .bind(id)
+    .first<StatusRow>();
+  if (!existing) return c.json({ error: 'ไม่พบสถานะ' }, 404);
+
+  await db
+    .prepare(
+      'UPDATE statuses SET name = ?, color = ?, icon = ?, filter_group = ?, sort_order = ? WHERE id = ?'
+    )
+    .bind(
+      parsed.data.name ?? existing.name,
+      parsed.data.color ?? existing.color,
+      parsed.data.icon ?? existing.icon,
+      parsed.data.filter_group ?? existing.filter_group,
+      parsed.data.sort_order ?? existing.sort_order,
+      id
+    )
+    .run();
+
+  return c.json({ ok: true });
+});
+
+adminRoutes.delete('/statuses/:id', async (c) => {
+  const id = parseInt(c.req.param('id'), 10);
+  if (isNaN(id)) return c.json({ error: 'รหัสสถานะไม่ถูกต้อง' }, 400);
+
+  const countRow = await c.env.DB.prepare('SELECT COUNT(*) as cnt FROM statuses').first<{
+    cnt: number;
+  }>();
+  if ((countRow?.cnt ?? 0) <= 1) {
+    return c.json({ error: 'ต้องมีสถานะอย่างน้อย 1 รายการในระบบ' }, 400);
+  }
+
+  await c.env.DB.prepare('DELETE FROM statuses WHERE id = ?').bind(id).run();
+  return c.json({ ok: true });
+});
+
+adminRoutes.post('/statuses/reorder', async (c) => {
+  const parsed = reorderSchema.safeParse(await c.req.json().catch(() => null));
+  if (!parsed.success) return c.json({ error: 'ข้อมูลลำดับไม่ถูกต้อง' }, 400);
+
+  const db = c.env.DB;
+  await db.batch(
+    parsed.data.orderedIds.map((id, idx) =>
+      db.prepare('UPDATE statuses SET sort_order = ? WHERE id = ?').bind(idx + 1, id)
+    )
+  );
+  return c.json({ ok: true });
+});
+
+/**
+ * PUT /api/admin/settings
+ * บันทึกการตั้งค่าเว็บไซต์
+ */
+adminRoutes.put('/settings', async (c) => {
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' }, 400);
+  }
+
+  const parsed = siteSettingsUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.issues[0]?.message || 'ข้อมูลตั้งค่าไม่ถูกต้อง' }, 400);
+  }
+
+  const d = parsed.data;
+  await c.env.DB.prepare(
+    `UPDATE site_settings SET
+      shop_name = ?,
+      queue_name = ?,
+      mascot_url = ?,
+      announcement = ?,
+      shop_state = ?,
+      next_queue_date = ?,
+      facebook_name = ?,
+      facebook_url = ?,
+      instagram_name = ?,
+      instagram_url = ?,
+      date_format = ?,
+      updated_at = datetime('now')
+    WHERE id = 1`
+  )
+    .bind(
+      d.shop_name,
+      d.queue_name,
+      d.mascot_url,
+      d.announcement,
+      d.shop_state,
+      d.next_queue_date,
+      d.facebook_name,
+      d.facebook_url,
+      d.instagram_name,
+      d.instagram_url,
+      d.date_format
+    )
+    .run();
+
+  return c.json({ ok: true });
+});
+
+/**
+ * POST /api/admin/upload-mascot
+ * อัปโหลดรูปมาสคอตผ่าน Worker ขึ้น Cloudflare R2 (png/jpg/webp ไม่เกิน 2MB)
+ */
+adminRoutes.post('/upload-mascot', async (c) => {
+  if (!c.env.MEDIA) {
+    return c.json(
+      {
+        error:
+          'บัญชีนี้ยังไม่ได้เชื่อมต่อ R2 Bucket (MEDIA) คุณสามารถวางลิงก์ URL รูปมาสคอตในช่อง URL แทนได้ทันที',
+      },
+      400
+    );
+  }
+
+  let formData: FormData;
+  try {
+    formData = await c.req.formData();
+  } catch {
+    return c.json({ error: 'ไม่พบไฟล์ที่อัปโหลด' }, 400);
+  }
+
+  const file = formData.get('file');
+  if (!file || !(file instanceof File)) {
+    return c.json({ error: 'กรุณาเลือกไฟล์รูปภาพ' }, 400);
+  }
+
+  const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+  if (!allowedTypes.includes(file.type)) {
+    return c.json({ error: 'รองรับเฉพาะไฟล์ PNG, JPG หรือ WEBP เท่านั้น' }, 400);
+  }
+
+  const maxBytes = 2 * 1024 * 1024; // 2MB
+  if (file.size > maxBytes) {
+    return c.json({ error: 'ขนาดไฟล์ต้องไม่เกิน 2MB' }, 400);
+  }
+
+  const ext =
+    file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+  const key = `mascot-${Date.now()}.${ext}`;
+
+  await c.env.MEDIA.put(key, file.stream(), {
+    httpMetadata: {
+      contentType: file.type,
+    },
+  });
+
+  const mascotUrl = `/api/media/${key}`;
+  await c.env.DB.prepare(
+    "UPDATE site_settings SET mascot_url = ?, updated_at = datetime('now') WHERE id = 1"
+  )
+    .bind(mascotUrl)
+    .run();
+
+  return c.json({ ok: true, mascot_url: mascotUrl });
+});

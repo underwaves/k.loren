@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { Env } from './types';
 import { publicRoutes } from './routes/public';
+import { adminRoutes } from './routes/admin';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -9,6 +10,7 @@ app.get('/api/health', (c) => {
 });
 
 app.route('/api/public', publicRoutes);
+app.route('/api/admin', adminRoutes);
 
 /**
  * GET /api/media/:key
