@@ -11,7 +11,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { PublicQueueItem, SiteSettings, StatusItem } from '../../types/api';
-import { formatDisplayDate, getDaysRemainingInfo } from '../../utils/date';
+import { formatDisplayDate } from '../../utils/date';
 import { ProgressBar } from './ProgressBar';
 import { RococoCornerSvg } from '../svg/CelestialMotifs';
 
@@ -36,7 +36,7 @@ export function renderStatusIcon(iconName: string | null | undefined, className 
 }
 
 /**
- * ข้อ 6: เลขคิวเป็นเหรียญทองกลมขนาดใหญ่ (แทนชิปเล็ก)
+ * เลขคิวเป็นเหรียญทองกลมขนาดใหญ่
  */
 export const GoldQueueMedallion: React.FC<{
   queueNo: string;
@@ -66,97 +66,53 @@ export const GoldQueueMedallion: React.FC<{
 };
 
 /**
- * ข้อ 6: วันที่สั่ง → เดดไลน์ แสดงเป็นเส้นลูกศรสั้นพร้อมข้อความ "เหลืออีก N วัน"
- * (เลยกำหนดให้ขึ้นสีเตือนนุ่มๆ) แทนป้ายวันที่มุมขวาบน
+ * แถบวันที่สั่ง → เดดไลน์ (แสดงเป็นเส้นลูกศรสั้นโดยไม่มีป้าย "เหลืออีก N วัน")
  */
 export const OrderToDeadlineTimeline: React.FC<{
   orderDate: string;
   deadline: string;
-  isDone: boolean;
   dateFormat: SiteSettings['date_format'];
-}> = ({ orderDate, deadline, isDone, dateFormat }) => {
+}> = ({ orderDate, deadline, dateFormat }) => {
   const formattedOrder = formatDisplayDate(orderDate, dateFormat);
   const formattedDeadline = formatDisplayDate(deadline, dateFormat);
-  const remaining = getDaysRemainingInfo(deadline, isDone);
-
-  const toneStyles: Record<
-    typeof remaining.tone,
-    { bg: string; border: string; text: string }
-  > = {
-    normal: {
-      bg: 'rgba(127, 220, 224, 0.12)',
-      border: 'rgba(127, 220, 224, 0.4)',
-      text: '#7FDCE0',
-    },
-    soon: {
-      bg: 'rgba(246, 227, 161, 0.15)',
-      border: 'rgba(246, 227, 161, 0.5)',
-      text: '#F6E3A1',
-    },
-    overdue: {
-      bg: 'rgba(244, 162, 162, 0.16)',
-      border: 'rgba(244, 162, 162, 0.55)',
-      text: '#F4A2A2',
-    },
-    done: {
-      bg: 'rgba(143, 211, 192, 0.14)',
-      border: 'rgba(143, 211, 192, 0.45)',
-      text: '#8FD3C0',
-    },
-    neutral: {
-      bg: 'rgba(154, 168, 204, 0.12)',
-      border: 'rgba(154, 168, 204, 0.3)',
-      text: '#9AA8CC',
-    },
-  };
-
-  const badgeStyle = toneStyles[remaining.tone];
 
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs">
-      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#0B1030]/70 border border-[#E6C36A]/25 text-[#D3DCF2]">
-        <span className="text-[#9AA8CC]">สั่ง</span>
-        <span className="font-medium text-[#F8F5EE]">{formattedOrder}</span>
+    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#0B1030]/70 border border-[#E6C36A]/25 text-xs text-[#D3DCF2]">
+      <span className="text-[#9AA8CC]">สั่ง</span>
+      <span className="font-medium text-[#F8F5EE]">{formattedOrder}</span>
 
-        {/* เส้นลูกศรสั้นสีทอง */}
-        <svg
-          viewBox="0 0 28 12"
-          className="w-6 h-3 text-[#E6C36A] shrink-0"
-          fill="none"
-          aria-hidden="true"
-        >
-          <line x1="2" y1="6" x2="22" y2="6" stroke="currentColor" strokeWidth="1.4" />
-          <path d="M18 2.5 L23 6 L18 9.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-
-        <span className="text-[#9AA8CC]">ส่ง</span>
-        <span className="font-medium text-[#F6E3A1]">{formattedDeadline}</span>
-      </div>
-
-      <span
-        className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-heading font-medium border"
-        style={{
-          backgroundColor: badgeStyle.bg,
-          borderColor: badgeStyle.border,
-          color: badgeStyle.text,
-        }}
+      {/* เส้นลูกศรสั้นสีทอง */}
+      <svg
+        viewBox="0 0 28 12"
+        className="w-6 h-3 text-[#E6C36A] shrink-0"
+        fill="none"
+        aria-hidden="true"
       >
-        {remaining.label}
-      </span>
+        <line x1="2" y1="6" x2="22" y2="6" stroke="currentColor" strokeWidth="1.4" />
+        <path
+          d="M18 2.5 L23 6 L18 9.5"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+
+      <span className="text-[#9AA8CC]">ส่ง</span>
+      <span className="font-medium text-[#F6E3A1]">{formattedDeadline}</span>
     </div>
   );
 };
 
 /**
- * ข้อ 4: การ์ดเด่นขนาดใหญ่ด้านบนสุดสำหรับงานที่กำลังทำ ("กำลังวาดอยู่ตอนนี้")
+ * การ์ดเด่นขนาดใหญ่ด้านบนสุดสำหรับงานที่กำลังทำ ("กำลังวาดอยู่ตอนนี้")
  */
 export const FeaturedActiveCard: React.FC<{
   item: PublicQueueItem;
   dateFormat: SiteSettings['date_format'];
-  statuses: StatusItem[];
-}> = ({ item, dateFormat, statuses }) => {
+  statuses?: StatusItem[];
+}> = ({ item, dateFormat }) => {
   const statusColor = item.status_color || '#7FDCE0';
-  const isDone = item.status_filter_group === 'done';
 
   return (
     <article className="relative mystic-card rounded-3xl p-5 sm:p-6 overflow-hidden border border-[#E6C36A]/55 shadow-[0_14px_38px_rgba(5,8,26,0.85)]">
@@ -173,7 +129,7 @@ export const FeaturedActiveCard: React.FC<{
         aria-hidden="true"
       />
 
-      <div className="relative z-10 space-y-4">
+      <div className="relative z-10 space-y-3.5">
         {/* แถวบน: เหรียญทองกลมขนาดใหญ่ + ชื่อลูกค้า & ประเภทงาน + ชิปสถานะ */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
@@ -219,22 +175,21 @@ export const FeaturedActiveCard: React.FC<{
           </p>
         )}
 
-        {/* เส้นลูกศร วันที่สั่ง → เดดไลน์ + เหลืออีก N วัน */}
-        <OrderToDeadlineTimeline
-          orderDate={item.order_date}
-          deadline={item.deadline}
-          isDone={isDone}
-          dateFormat={dateFormat}
-        />
+        {/* เส้นลูกศร วันที่สั่ง → เดดไลน์ */}
+        <div>
+          <OrderToDeadlineTimeline
+            orderDate={item.order_date}
+            deadline={item.deadline}
+            dateFormat={dateFormat}
+          />
+        </div>
 
-        {/* หลอดสถานะเส้นทองที่มีดาว 5 ดวงเป็นหมุดขั้นตอน + แกะวิ่ง */}
+        {/* บาร์เปอร์เซ็นต์อันเดิมพร้อมน้องแกะวิ่งนำ */}
         <div className="pt-1">
           <ProgressBar
             progress={item.progress}
             color={statusColor}
             isAnimated={true}
-            statuses={statuses}
-            showStepLabels={true}
           />
         </div>
       </div>
@@ -251,15 +206,13 @@ interface QueueCardProps {
 }
 
 /**
- * ข้อ 3 & ข้อ 6: โหนดดวงดาวใน "แผนที่ดาวคิว" (เส้นกลุ่มดาวแนวตั้ง)
- * - แต่ละคิวคือ "ดาว" บนเส้นทองที่เชื่อมกัน
- * - ดาวเติมสว่างตามความคืบหน้า (0-100%)
- * - ไม่ใช้แถบสีซ้าย และไม่เรียงการ์ดขนาดเท่ากัน (แถวปกติกะทัดรัด แตะแล้วการ์ดรายละเอียดขยายออกจากดาวดวงนั้นด้วย Framer Motion)
+ * โหนดดวงดาวใน "แผนที่ดาวคิว" (เส้นกลุ่มดาวแนวตั้ง)
+ * - แสดงบาร์เปอร์เซ็นต์อันเดิม (แคปซูลเรืองแสงพร้อมแกะวิ่ง) แทนที่ป้าย "เหลืออีก N วัน"
+ * - แตะที่ดาวหรือการ์ดแล้วขยายรายละเอียดงานออกจากดาวดวงนั้นด้วย Framer Motion
  */
 export const QueueCard: React.FC<QueueCardProps> = ({
   item,
   dateFormat,
-  statuses = [],
   index = 0,
   defaultExpanded = false,
 }) => {
@@ -267,24 +220,21 @@ export const QueueCard: React.FC<QueueCardProps> = ({
 
   const statusColor = item.status_color || '#B9A6F0';
   const isWorking = item.status_filter_group === 'in_progress';
-  const isDone = item.status_filter_group === 'done';
   const clamped = Math.max(0, Math.min(100, Math.round(item.progress || 0)));
   const gradId = `star-fill-${item.id}`;
   const formattedUpdated = formatDisplayDate(item.updated_at, dateFormat);
 
-  // เยื้องระยะซ้ายเล็กน้อยสลับกันตามลำดับดาว เพื่อให้ดูเป็นกลุ่มดาวธรรมชาติ ไม่เป็นบล็อกเท่ากันทั้งหมด
   const constellationOffset = index % 2 === 1 ? 'sm:ml-3' : '';
 
   return (
     <div className="relative pl-11 sm:pl-14 py-1.5">
-      {/* ดวงดาวประจำคิวบนเส้นกลุ่มดาวแนวตั้ง (เติมสีทองสว่างตาม % ความคืบหน้า) */}
+      {/* ดวงดาวประจำคิวบนเส้นกลุ่มดาวแนวตั้ง */}
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
         aria-label={`ดาวคิวที่ ${item.queue_no} ${item.customer_display_name} ความคืบหน้า ${clamped}%`}
         className="absolute left-0 top-5 w-9 h-9 sm:w-10 sm:h-10 -translate-x-1/2 flex items-center justify-center z-10 group cursor-pointer focus:outline-none"
       >
-        {/* วงรัศมีรอบดาวตามความคืบหน้า */}
         <span
           className={`absolute inset-0 rounded-full transition-transform duration-300 group-hover:scale-125 ${
             isWorking ? 'animate-ping opacity-30' : 'opacity-25'
@@ -309,7 +259,6 @@ export const QueueCard: React.FC<QueueCardProps> = ({
               <stop offset={`${clamped}%`} stopColor="#0B1030" />
             </linearGradient>
           </defs>
-          {/* วงแหวนโคจรเล็กๆ รอบดาว */}
           <circle
             cx="18"
             cy="18"
@@ -319,7 +268,6 @@ export const QueueCard: React.FC<QueueCardProps> = ({
             strokeOpacity={clamped > 0 ? 0.65 : 0.3}
             strokeDasharray="2 3"
           />
-          {/* ตัวดาว 8 แฉก เติมสว่างตามความคืบหน้า */}
           <path
             d="M18 3 L21.2 13.5 L31.5 18 L21.2 22.5 L18 33 L14.8 22.5 L4.5 18 L14.8 13.5 Z"
             fill={`url(#${gradId})`}
@@ -341,7 +289,7 @@ export const QueueCard: React.FC<QueueCardProps> = ({
         aria-hidden="true"
       />
 
-      {/* ตัวโหนดคิว (ไม่มีแถบสีซ้าย แถวกะทัดรัด และขยายการ์ดรายละเอียดออกจากดาวด้วย Framer Motion) */}
+      {/* ตัวโหนดคิว */}
       <div className={constellationOffset}>
         <div
           onClick={() => setExpanded((prev) => !prev)}
@@ -408,13 +356,21 @@ export const QueueCard: React.FC<QueueCardProps> = ({
             </div>
           </div>
 
-          {/* แถบวันที่สั่ง → เดดไลน์ (เหลืออีก N วัน) แสดงเสมออย่างกระชับ */}
+          {/* แถบวันที่สั่ง → เดดไลน์ */}
           <div className="mt-2.5">
             <OrderToDeadlineTimeline
               orderDate={item.order_date}
               deadline={item.deadline}
-              isDone={isDone}
               dateFormat={dateFormat}
+            />
+          </div>
+
+          {/* บาร์เปอร์เซ็นต์อันเดิมพร้อมน้องแกะวิ่ง (แทนที่ตำแหน่งป้าย "เหลืออีก N วัน" เดิม) */}
+          <div className="mt-2">
+            <ProgressBar
+              progress={clamped}
+              color={statusColor}
+              isAnimated={isWorking}
             />
           </div>
 
@@ -430,7 +386,7 @@ export const QueueCard: React.FC<QueueCardProps> = ({
                 style={{ transformOrigin: 'top left' }}
                 className="overflow-hidden"
               >
-                <div className="mt-3.5 pt-3.5 border-t border-[#E6C36A]/25 space-y-3">
+                <div className="mt-3 pt-3 border-t border-[#E6C36A]/25 space-y-2.5">
                   {item.detail && (
                     <div className="p-3 rounded-2xl bg-[#0B1030]/65 border border-[#E6C36A]/20">
                       <span className="text-[11px] text-[#E6C36A] font-heading block mb-0.5">
@@ -442,18 +398,7 @@ export const QueueCard: React.FC<QueueCardProps> = ({
                     </div>
                   )}
 
-                  {/* หลอดสถานะเส้นทองบาง + ดาว 5 ดวงเป็นหมุดขั้นตอน + แกะวิ่ง */}
-                  <div className="px-1">
-                    <ProgressBar
-                      progress={clamped}
-                      color={statusColor}
-                      isAnimated={isWorking}
-                      statuses={statuses}
-                      showStepLabels={true}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] text-[#9AA8CC] pt-1">
+                  <div className="flex items-center justify-between text-[11px] text-[#9AA8CC]">
                     <span>อัปเดตล่าสุด: {formattedUpdated}</span>
                     <span className="text-[#E6C36A]">แตะเพื่อพับเก็บ ▲</span>
                   </div>
