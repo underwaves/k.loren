@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { StarryBackground } from './components/effects/StarryBackground';
 import { StarClickEffect } from './components/effects/StarClickEffect';
 import { CustomerPage } from './pages/CustomerPage';
-import { AdminPage } from './pages/AdminPage';
+
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
 
 export default function App() {
   const [path, setPath] = useState(() => window.location.pathname);
@@ -27,7 +30,15 @@ export default function App() {
       <StarClickEffect />
 
       {isAdmin ? (
-        <AdminPage onNavigatePublic={() => navigate('/')} />
+        <Suspense
+          fallback={
+            <div className="relative z-10 min-h-screen flex items-center justify-center text-sm text-[#F6E3A1]">
+              กำลังโหลดหน้าจัดการหลังบ้าน...
+            </div>
+          }
+        >
+          <AdminPage onNavigatePublic={() => navigate('/')} />
+        </Suspense>
       ) : (
         <CustomerPage onNavigateAdmin={() => navigate('/admin')} />
       )}

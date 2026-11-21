@@ -89,9 +89,10 @@ export async function verifySessionToken(
 }
 
 export function setAdminSessionCookie(c: Context<{ Bindings: Env }>, token: string) {
+  const isHttps = new URL(c.req.url).protocol === 'https:';
   setCookie(c, COOKIE_NAME, token, {
     httpOnly: true,
-    secure: true,
+    secure: isHttps,
     sameSite: 'Strict',
     path: '/',
     maxAge: SESSION_TTL_SECONDS,
@@ -99,9 +100,10 @@ export function setAdminSessionCookie(c: Context<{ Bindings: Env }>, token: stri
 }
 
 export function clearAdminSessionCookie(c: Context<{ Bindings: Env }>) {
+  const isHttps = new URL(c.req.url).protocol === 'https:';
   deleteCookie(c, COOKIE_NAME, {
     httpOnly: true,
-    secure: true,
+    secure: isHttps,
     sameSite: 'Strict',
     path: '/',
   });
