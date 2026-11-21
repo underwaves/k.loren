@@ -27,12 +27,7 @@ interface AdminQueueManagerProps {
 
 /**
  * จัดการคิวทั้งหมด:
- * - แก้ไข, ลากสลับลำดับ (Drag & Drop + ปุ่มขึ้น/ลงสำหรับมือถือ)
- * - ปรับ % ด่วน (+10% / สไลเดอร์)
- * - เปลี่ยนสถานะด่วน
- * - ทำเครื่องหมายเสร็จ
- * - Archive / ยกเลิก Archive
- * - ลบ (Soft delete + ยืนยัน)
+ * รวมหลอดสถานะแกะน้อยและสไลเดอร์ปรับ % เข้าไว้เป็นหลอดเดียวกัน (ไม่ให้แสดงหลอดซ้ำ 2 อันคู่กัน)
  */
 export const AdminQueueManager: React.FC<AdminQueueManagerProps> = ({
   queues,
@@ -117,7 +112,6 @@ export const AdminQueueManager: React.FC<AdminQueueManagerProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* แถบเครื่องมือด้านบน: ปุ่มลงคิวใหม่ + สลับดูคิวปัจจุบัน/Archive */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-2xl p-1 bg-[#0B1030]/80 border border-[#E6C36A]/30">
           <button
@@ -154,10 +148,11 @@ export const AdminQueueManager: React.FC<AdminQueueManagerProps> = ({
         </button>
       </div>
 
-      {/* รายการการ์ดจัดการคิว */}
       {visibleQueues.length === 0 ? (
         <div className="mystic-card-subtle rounded-3xl p-8 text-center text-sm text-[#9AA8CC]">
-          {showArchived ? 'ยังไม่มีคิวที่ถูกเก็บเข้าคลัง (Archive)' : 'ยังไม่มีรายการคิว กดปุ่ม "ลงคิวใหม่" เพื่อเพิ่มคิวแรกได้เลย'}
+          {showArchived
+            ? 'ยังไม่มีคิวที่ถูกเก็บเข้าคลัง (Archive)'
+            : 'ยังไม่มีรายการคิว กดปุ่ม "ลงคิวใหม่" เพื่อเพิ่มคิวแรกได้เลย'}
         </div>
       ) : (
         <div className="space-y-3">
@@ -176,13 +171,11 @@ export const AdminQueueManager: React.FC<AdminQueueManagerProps> = ({
                   draggedId === item.id ? 'opacity-50 border-dashed border-[#F6E3A1]' : ''
                 } ${isBusy ? 'opacity-70 pointer-events-none' : ''}`}
               >
-                {/* แถบสีซ้ายตามสถานะ */}
                 <div
                   className="absolute left-2 top-3.5 bottom-3.5 w-1.5 rounded-full"
                   style={{ backgroundColor: statusColor }}
                 />
 
-                {/* แถวบน: จับลาก/เรียงลำดับ + เลขคิว + ชื่อลูกค้า + ปุ่มแก้ไข/ลบ */}
                 <div className="flex flex-wrap items-start justify-between gap-2 pl-2">
                   <div className="flex items-center gap-2">
                     {!showArchived && (
@@ -230,7 +223,6 @@ export const AdminQueueManager: React.FC<AdminQueueManagerProps> = ({
                     )}
                   </div>
 
-                  {/* ปุ่มจัดการหลักมุมขวาบน */}
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
@@ -283,7 +275,6 @@ export const AdminQueueManager: React.FC<AdminQueueManagerProps> = ({
                   </div>
                 </div>
 
-                {/* ข้อมูลงาน + ข้อมูลส่วนตัวสำหรับเจ้าของร้าน */}
                 <div className="mt-2.5 pl-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div>
                     <span className="text-[#7FDCE0] font-medium">
@@ -300,7 +291,6 @@ export const AdminQueueManager: React.FC<AdminQueueManagerProps> = ({
                     </p>
                   </div>
 
-                  {/* กล่องข้อมูลส่วนตัว (ราคา / ช่องทางติดต่อ / โน้ตภายใน) */}
                   <div className="p-2.5 rounded-xl bg-[#0B1030]/70 border border-[#B9A6F0]/25 space-y-1">
                     <div className="flex items-center justify-between text-[11px] text-[#B9A6F0]">
                       <span className="inline-flex items-center gap-1">
@@ -323,9 +313,8 @@ export const AdminQueueManager: React.FC<AdminQueueManagerProps> = ({
                   </div>
                 </div>
 
-                {/* แถบควบคุมด่วน: เปลี่ยนสถานะด่วน + ปรับ % ด่วน (+10% / สไลเดอร์) */}
+                {/* แถบควบคุมด่วน: หลอดสถานะแกะน้อยที่เป็นสไลเดอร์ในตัวเดียว (ไม่แสดงหลอดซ้ำ 2 อัน) */}
                 <div className="mt-3 pt-3 pl-2 border-t border-[#E6C36A]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  {/* เปลี่ยนสถานะด่วน */}
                   <div className="flex items-center gap-2">
                     <label className="text-xs text-[#9AA8CC] shrink-0">สถานะ:</label>
                     <select
@@ -349,30 +338,45 @@ export const AdminQueueManager: React.FC<AdminQueueManagerProps> = ({
                     </select>
                   </div>
 
-                  {/* ปรับ % ด่วน (สไลเดอร์ + ปุ่ม +10%) */}
-                  <div className="flex-1 flex items-center gap-2.5 max-w-md">
-                    <div className="flex-1">
+                  {/* หลอดความคืบหน้าแบบลากปรับค่าได้ในหลอดเดียว + ปุ่ม -10% / +10% */}
+                  <div className="flex-1 flex items-center gap-2 max-w-md">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleQuickPatch(item.id, {
+                          progress: Math.max(0, (item.progress || 0) - 10),
+                        })
+                      }
+                      disabled={item.progress <= 0}
+                      className="px-2 py-1 rounded-xl bg-[#0B1030] hover:bg-[#1B2A5C] border border-[#E6C36A]/30 text-xs font-heading text-[#D3DCF2] disabled:opacity-35 cursor-pointer shrink-0"
+                    >
+                      -10%
+                    </button>
+
+                    <div className="relative flex-1" title="ลากที่หลอดเพื่อปรับ %">
                       <ProgressBar
                         progress={item.progress}
                         color={statusColor}
                         isAnimated={item.status_filter_group === 'in_progress'}
                       />
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        step={5}
+                        aria-label={`ปรับเปอร์เซ็นต์คิวที่ ${item.queue_no}`}
+                        value={item.progress}
+                        onChange={(e) =>
+                          handleQuickPatch(item.id, { progress: Number(e.target.value) })
+                        }
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                      />
                     </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      step={5}
-                      aria-label={`ปรับเปอร์เซ็นต์คิวที่ ${item.queue_no}`}
-                      value={item.progress}
-                      onChange={(e) =>
-                        handleQuickPatch(item.id, { progress: Number(e.target.value) })
-                      }
-                      className="w-20 accent-[#E6C36A] cursor-pointer"
-                    />
-                    <span className="text-xs font-heading font-semibold text-[#F6E3A1] w-10 text-right">
+
+                    <span className="text-xs font-heading font-semibold text-[#F6E3A1] w-10 text-right shrink-0">
                       {item.progress}%
                     </span>
+
                     <button
                       type="button"
                       onClick={() =>
@@ -381,14 +385,13 @@ export const AdminQueueManager: React.FC<AdminQueueManagerProps> = ({
                         })
                       }
                       disabled={item.progress >= 100}
-                      className="px-2.5 py-1.5 rounded-xl bg-[#1B2A5C] hover:bg-[#283E85] border border-[#E6C36A]/40 text-xs font-heading font-semibold text-[#F6E3A1] disabled:opacity-40 cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-xl bg-[#1B2A5C] hover:bg-[#283E85] border border-[#E6C36A]/40 text-xs font-heading font-semibold text-[#F6E3A1] disabled:opacity-40 cursor-pointer shrink-0"
                     >
                       +10%
                     </button>
                   </div>
                 </div>
 
-                {/* กล่องยืนยันการลบ (Soft Delete) */}
                 {confirmDeleteId === item.id && (
                   <div className="mt-3 p-3 rounded-xl bg-[#F4A2A2]/15 border border-[#F4A2A2]/50 flex items-center justify-between gap-2 text-xs">
                     <span className="text-[#F8F5EE]">
