@@ -158,6 +158,18 @@ export const CustomerPage: React.FC<{ onNavigateAdmin: () => void }> = ({
       <LoadingScreen visible={showLoadingScreen} shopName={data.settings.shop_name} />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 pt-3 pb-28">
+        {/* ปุ่มลัดไปหน้าหลังบ้านมุมขวาบน */}
+        <div className="flex justify-end mb-1">
+          <button
+            type="button"
+            onClick={onNavigateAdmin}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-heading text-[#F6E3A1] bg-[#131D47]/85 hover:bg-[#1B2A5C] border border-[#E6C36A]/45 shadow-[0_0_14px_rgba(230,195,106,0.2)] transition-all cursor-pointer"
+          >
+            <Lock className="w-3.5 h-3.5 text-[#E6C36A]" />
+            <span>หลังบ้าน (Admin)</span>
+          </button>
+        </div>
+
         {/* ข้อ 9: เดสก์ท็อป (≥1024px) แบ่ง 2 คอลัมน์: ซ้ายเป็นหอดูดาวแบบ sticky | ขวาเป็นแผนที่ดาวคิวที่เลื่อนได้ */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           {/* คอลัมน์ซ้าย (Sticky บนเดสก์ท็อป): หัวเว็บฉากท้องฟ้าสมมาตร + วงแหวนสถิติวงเดียว + ป้ายห้อยคิวว่างถัดไป */}
@@ -343,6 +355,7 @@ export const CustomerPage: React.FC<{ onNavigateAdmin: () => void }> = ({
         onSelectSection={setActiveSection}
         searchOpen={searchOpen}
         onToggleSearch={() => setSearchOpen((prev) => !prev)}
+        onNavigateAdmin={onNavigateAdmin}
       />
     </>
   );

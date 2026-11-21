@@ -1,24 +1,26 @@
 import React from 'react';
-import { Compass, Home, MessageCircleHeart, Sparkles } from 'lucide-react';
+import { Compass, Home, Lock, MessageCircleHeart } from 'lucide-react';
 
 interface FloatingNavProps {
   activeSection: 'home' | 'queues' | 'contact';
   onSelectSection: (section: 'home' | 'queues' | 'contact') => void;
   searchOpen: boolean;
   onToggleSearch: () => void;
+  onNavigateAdmin: () => void;
 }
 
 /**
- * โครงหน้าใหม่ ข้อ 8 (เมนูล่าง):
- * - แถบเต็มความกว้างติดขอบล่าง (ห้ามใช้แคปซูลลอย)
- * - มีปุ่มดาวกลางหน้าเป็นปุ่มเปิดค้นหา
- * - ซ้าย-ขวาเป็น หน้าหลัก / รายการคิว / ติดต่อ
+ * แถบเมนูเต็มความกว้างติดขอบล่าง:
+ * - ซ้าย: หน้าหลัก / รายการคิว
+ * - ตรงกลาง: ปุ่มดาวทองเปิดช่องค้นหา
+ * - ขวา: ติดต่อ / หลังบ้าน (Admin)
  */
 export const FloatingNav: React.FC<FloatingNavProps> = ({
   activeSection,
   onSelectSection,
   searchOpen,
   onToggleSearch,
+  onNavigateAdmin,
 }) => {
   const scrollToSection = (
     key: 'home' | 'queues' | 'contact',
@@ -99,23 +101,7 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
           </span>
         </div>
 
-        {/* ขวา 1: กำลังวาด */}
-        <button
-          type="button"
-          onClick={() => {
-            onSelectSection('queues');
-            const el =
-              document.getElementById('section-active-spotlight') ||
-              document.getElementById('section-queues');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }}
-          className="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-heading text-[#9AA8CC] hover:text-[#7FDCE0] transition-colors cursor-pointer"
-        >
-          <Sparkles className="w-4 h-4" />
-          <span>กำลังวาด</span>
-        </button>
-
-        {/* ขวา 2: ติดต่อ */}
+        {/* ขวา 1: ติดต่อ */}
         <button
           type="button"
           onClick={() => scrollToSection('contact', 'section-contact')}
@@ -127,6 +113,16 @@ export const FloatingNav: React.FC<FloatingNavProps> = ({
         >
           <MessageCircleHeart className="w-4 h-4" />
           <span>ติดต่อ</span>
+        </button>
+
+        {/* ขวา 2: หลังบ้าน (Admin) */}
+        <button
+          type="button"
+          onClick={onNavigateAdmin}
+          className="flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-heading text-[#9AA8CC] hover:text-[#F6E3A1] transition-colors cursor-pointer"
+        >
+          <Lock className="w-4 h-4 text-[#E6C36A]" />
+          <span>หลังบ้าน</span>
         </button>
       </div>
     </nav>
