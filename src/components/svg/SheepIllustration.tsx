@@ -111,16 +111,18 @@ export const MascotSheepSvg: React.FC<{ className?: string }> = ({ className = '
     aria-hidden="true"
   >
     {/* วงแหวนพระจันทร์และแสงเทอร์ควอยซ์ด้านหลัง */}
-    <circle cx="70" cy="68" r="48" fill="#131D47" />
-    <circle cx="70" cy="68" r="46" stroke="#7FDCE0" strokeWidth="1" strokeOpacity="0.4" strokeDasharray="3 3" />
-    {/* พระจันทร์เสี้ยวสีทองโอบด้านหลัง */}
+    <circle cx="70" cy="68" r="50" fill="#131D47" />
+    <circle cx="70" cy="68" r="46" stroke="#7FDCE0" strokeWidth="1" strokeOpacity="0.45" strokeDasharray="3 3" />
+    {/* พระจันทร์เสี้ยวสีทองโค้งสมมาตรโอบด้านหลังแกะ (ระยะคอร์ด 56 < เส้นผ่านศูนย์กลาง 62 < 70) */}
     <path
-      d="M52 28 A 36 36 0 1 0 104 82 A 29 29 0 1 1 52 28 Z"
+      d="M 78 40 A 35 35 0 1 0 78 96 A 31 31 0 1 1 78 40 Z"
       fill="#E6C36A"
-      fillOpacity="0.25"
-      stroke="#F6E3A1"
-      strokeWidth="1"
+      fillOpacity="0.28"
     />
+    {/* ดาวเล็กๆ ประดับในวงกลมด้านหลังแกะ */}
+    <circle cx="38" cy="52" r="1.5" fill="#F6E3A1" opacity="0.85" />
+    <circle cx="102" cy="48" r="1.5" fill="#7FDCE0" opacity="0.85" />
+    <path d="M98 32 L99.2 35.5 L102.7 36.7 L99.2 37.9 L98 41.4 L96.8 37.9 L93.3 36.7 L96.8 35.5 Z" fill="#F6E3A1" opacity="0.9" />
 
     {/* ตัวแกะน้อยนั่งถือดาว */}
     <g transform="translate(25, 32)">

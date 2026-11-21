@@ -66,77 +66,84 @@ export const HeaderCard: React.FC<HeaderCardProps> = ({ settings }) => {
 
       {/* ซุ้มโค้งขนาดใหญ่กลางหน้า ล้อมด้วยพระจันทร์เสี้ยวและวงโคจรทอง */}
       <div className="relative flex items-center justify-center my-1">
-        {/* SVG วงโคจรทองและพระจันทร์เสี้ยวโอบรอบซุ้มโค้ง */}
+        {/* SVG วงโคจรทองและพระจันทร์เสี้ยวโอบรอบซุ้มโค้ง (overflow-visible ไม่ให้ขอบพระจันทร์ถูกตัด) */}
         <svg
-          viewBox="0 0 280 260"
-          className="w-60 h-52 sm:w-64 sm:h-56 lg:w-56 lg:h-48 pointer-events-none select-none"
+          viewBox="-30 -10 340 280"
+          className="w-68 h-54 sm:w-76 sm:h-60 lg:w-68 lg:h-52 overflow-visible pointer-events-none select-none"
           fill="none"
           aria-hidden="true"
         >
           {/* เส้นแกนตั้ง-นอนหอดูดาว */}
-          <line x1="140" y1="4" x2="140" y2="256" stroke="#E6C36A" strokeWidth="0.7" strokeOpacity="0.35" strokeDasharray="3 4" />
-          <line x1="8" y1="134" x2="272" y2="134" stroke="#E6C36A" strokeWidth="0.7" strokeOpacity="0.35" strokeDasharray="3 4" />
+          <line x1="140" y1="0" x2="140" y2="260" stroke="#E6C36A" strokeWidth="0.7" strokeOpacity="0.35" strokeDasharray="3 4" />
+          <line x1="-10" y1="134" x2="290" y2="134" stroke="#E6C36A" strokeWidth="0.7" strokeOpacity="0.35" strokeDasharray="3 4" />
 
           {/* วงโคจรทองเอียงซ้อน 2 วง (Armillary Gold Orbits) */}
           <ellipse
             cx="140"
             cy="134"
-            rx="126"
+            rx="132"
             ry="52"
-            transform="rotate(-20 140 134)"
+            transform="rotate(-18 140 134)"
             stroke="#E6C36A"
             strokeWidth="1.2"
-            strokeOpacity="0.55"
+            strokeOpacity="0.6"
           />
           <ellipse
             cx="140"
             cy="134"
-            rx="122"
+            rx="126"
             ry="46"
-            transform="rotate(22 140 134)"
+            transform="rotate(20 140 134)"
             stroke="#7FDCE0"
-            strokeWidth="0.9"
+            strokeWidth="0.95"
             strokeDasharray="4 4"
-            strokeOpacity="0.45"
+            strokeOpacity="0.5"
           />
           <circle
             cx="140"
             cy="134"
-            r="104"
+            r="105"
             stroke="#F6E3A1"
             strokeWidth="0.8"
-            strokeOpacity="0.3"
+            strokeOpacity="0.32"
           />
 
-          {/* พระจันทร์เสี้ยวสีทองขนาดใหญ่โอบด้านซ้ายของซุ้ม */}
+          {/* พระจันทร์เสี้ยวสีทองขนาดใหญ่โอบด้านซ้ายของซุ้ม (เส้นผ่านศูนย์กลาง 154 > 136 > ระยะคอร์ด 130 โค้งพระจันทร์เสี้ยวจริง 100%) */}
           <path
-            d="M72 48 A 86 86 0 1 0 78 218 A 72 72 0 1 1 72 48 Z"
+            d="M 106 69 A 77 77 0 1 0 106 199 A 68 68 0 1 1 106 69 Z"
             fill="url(#heroMoonGrad)"
             stroke="#F6E3A1"
-            strokeWidth="1"
-            opacity="0.85"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+            opacity="0.92"
           />
 
           {/* ดาวประกาย 8 แฉกบนวงโคจร */}
-          <path d="M246 84 L248.5 91.5 L256 94 L248.5 96.5 L246 104 L243.5 96.5 L236 94 L243.5 91.5 Z" fill="#F6E3A1" />
-          <path d="M34 166 L35.8 171.2 L41 173 L35.8 174.8 L34 180 L32.2 174.8 L27 173 L32.2 171.2 Z" fill="#7FDCE0" />
-          <circle cx="226" cy="180" r="3" fill="#B9A6F0" />
-          <circle cx="58" cy="70" r="2.5" fill="#8FD3C0" />
+          <path d="M254 82 L256.5 89.5 L264 92 L256.5 94.5 L254 102 L251.5 94.5 L244 92 L251.5 89.5 Z" fill="#F6E3A1" />
+          <path d="M26 168 L27.8 173.2 L33 175 L27.8 176.8 L26 182 L24.2 176.8 L19 175 L24.2 173.2 Z" fill="#7FDCE0" />
+          <circle cx="234" cy="182" r="3" fill="#B9A6F0" />
+          <circle cx="52" cy="66" r="2.5" fill="#8FD3C0" />
 
           <defs>
-            <linearGradient id="heroMoonGrad" x1="18" y1="48" x2="90" y2="218" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#F6E3A1" stopOpacity="0.9" />
-              <stop offset="55%" stopColor="#E6C36A" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#9E7B2F" stopOpacity="0.3" />
+            <linearGradient id="heroMoonGrad" x1="-10" y1="44" x2="90" y2="224" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F6E3A1" stopOpacity="0.92" />
+              <stop offset="55%" stopColor="#E6C36A" stopOpacity="0.68" />
+              <stop offset="100%" stopColor="#9E7B2F" stopOpacity="0.32" />
             </linearGradient>
           </defs>
         </svg>
 
-        {/* ซุ้มโค้งโบราณขนาดใหญ่ตรงกลางสำหรับรูปมาสคอต */}
+        {/* ซุ้มโค้งโบราณขนาดใหญ่ตรงกลางสำหรับรูปมาสคอต (ใช้รัศมี 80px แทน 9999px เพื่อไม่ให้ CSS ลดทอนความโค้งมุมล่าง 20px) */}
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="relative w-32 h-40 sm:w-36 sm:h-44 lg:w-32 lg:h-38 p-1.5 rounded-t-full rounded-b-3xl bg-gradient-to-b from-[#F6E3A1] via-[#E6C36A] to-[#8C6A24] shadow-[0_0_36px_rgba(230,195,106,0.35)]">
+          <div
+            className="relative w-34 h-42 sm:w-38 sm:h-46 lg:w-34 lg:h-42 p-1.5 bg-gradient-to-b from-[#F6E3A1] via-[#E6C36A] to-[#8C6A24] shadow-[0_0_36px_rgba(230,195,106,0.38)]"
+            style={{ borderRadius: '80px 80px 22px 22px' }}
+          >
             {/* ซุ้มโค้งชั้นใน */}
-            <div className="relative w-full h-full rounded-t-full rounded-b-[20px] bg-[#0B1030] overflow-hidden flex flex-col items-center justify-center border border-[#F6E3A1]/45">
+            <div
+              className="relative w-full h-full bg-[#0B1030] overflow-hidden flex flex-col items-center justify-center border border-[#F6E3A1]/45"
+              style={{ borderRadius: '74px 74px 16px 16px' }}
+            >
               {/* เส้นซุ้มโค้งดาราศาสตร์ด้านใน */}
               <svg
                 viewBox="0 0 140 170"
@@ -144,7 +151,7 @@ export const HeaderCard: React.FC<HeaderCardProps> = ({ settings }) => {
                 fill="none"
               >
                 <path
-                  d="M8 162 V 70 A 62 62 0 0 1 132 70 V 162"
+                  d="M9 154 V 70 A 61 61 0 0 1 131 70 V 154 Q 131 161 124 161 H 16 Q 9 161 9 154 Z"
                   stroke="#E6C36A"
                   strokeWidth="1.1"
                   strokeDasharray="3 3"
