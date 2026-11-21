@@ -68,17 +68,15 @@ export const AdminPage: React.FC<{ onNavigatePublic: () => void }> = ({
       const res = await fetch('/api/admin/overview', {
         headers: { Accept: 'application/json' },
       });
-      if (res.status === 401) {
-        setAuthState('unauthenticated');
-        return;
-      }
       if (res.ok) {
         const data = (await res.json()) as AdminOverviewResponse;
         setOverview(data);
         setAuthState('authenticated');
+      } else {
+        setAuthState('unauthenticated');
       }
     } catch {
-      // network error
+      setAuthState('unauthenticated');
     } finally {
       setRefreshing(false);
     }

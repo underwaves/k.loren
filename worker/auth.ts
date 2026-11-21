@@ -116,15 +116,12 @@ export async function requireAdminAuth(
   c: Context<{ Bindings: Env }>,
   next: Next
 ) {
+  const token = getCookie(c, COOKIE_NAME);
   const secret = c.env.SESSION_SECRET;
-  if (!secret) {
-    return c.json(
-      { error: 'เซิร์ฟเวอร์ยังไม่ได้ตั้งค่า SESSION_SECRET ใน .dev.vars หรือ Wrangler Secret' },
-      500
-    );
+  if (!token || !secret) {
+    return c.json({ error: 'Unauthorized: กรุณาเข้าสู่ระบบเจ้าของร้านก่อนใช้งาน' }, 401);
   }
 
-  const token = getCookie(c, COOKIE_NAME);
   const valid = await verifySessionToken(token, secret);
   if (!valid) {
     return c.json({ error: 'Unauthorized: กรุณาเข้าสู่ระบบเจ้าของร้านก่อนใช้งาน' }, 401);
