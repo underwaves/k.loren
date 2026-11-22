@@ -157,7 +157,11 @@ export const CustomerPage: React.FC<{
 
   return (
     <>
-      <LoadingScreen visible={showLoadingScreen} shopName={data.settings.shop_name} />
+      <LoadingScreen
+        visible={showLoadingScreen}
+        shopName={data.settings.shop_name}
+        themeMode={themeMode}
+      />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 pt-3 pb-28">
         {/* แถบปุ่มลัดมุมขวาบน: สลับโหมดกลางวันพาสเทล/กลางคืน + ปุ่มไปหน้าหลังบ้าน */}
