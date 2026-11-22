@@ -232,7 +232,7 @@ export const CustomerPage: React.FC<{
                 <div
                   className={
                     activeSpotlightQueues.length > 1
-                      ? 'flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1'
+                      ? 'flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1 no-scrollbar'
                       : 'space-y-4'
                   }
                 >
