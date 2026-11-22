@@ -85,35 +85,25 @@
   box-shadow: 0 8px 24px -6px rgba(5, 8, 26, 0.65);
 }
 
-/* Light Pastel Day Mode Cards (กระจกฝ้าสีขาวอมฟ้าพาสเทล-ม่วงลาเวนเดอร์อ่อน ขอบทองแชมเปญ) */
+/* Light Pastel Day Mode Cards (กระจกฝ้าสีขาวนวลละมุน ฟุ้งๆ นวลๆ สม่ำเสมอทั่วทั้งหน้า) */
 html.theme-day .mystic-card {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.84) 0%,
-    rgba(238, 243, 255, 0.82) 50%,
-    rgba(243, 236, 255, 0.84) 100%
-  );
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1.5px solid rgba(228, 182, 82, 0.55);
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(220, 210, 244, 0.7) !important;
   box-shadow:
-    0 14px 32px -8px rgba(78, 98, 178, 0.16),
-    0 0 24px -4px rgba(185, 166, 240, 0.28),
-    inset 0 1px 2px 0 rgba(255, 255, 255, 0.95);
+    0 10px 30px -6px rgba(98, 108, 168, 0.1),
+    0 0 24px -2px rgba(215, 202, 255, 0.22),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 html.theme-day .mystic-card-subtle {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(240, 245, 255, 0.76) 55%,
-    rgba(245, 239, 255, 0.78) 100%
-  );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1.5px solid rgba(205, 192, 248, 0.65);
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(220, 210, 244, 0.6) !important;
   box-shadow:
-    0 8px 22px -6px rgba(78, 98, 178, 0.12),
+    0 6px 20px -4px rgba(98, 108, 168, 0.08),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
 }
 
@@ -122,21 +112,20 @@ html.theme-day .mystic-card-subtle {
 }
 
 html.theme-day .gold-glow-text {
-  text-shadow:
-    0 2px 12px rgba(185, 166, 240, 0.45),
-    0 0 18px rgba(246, 227, 161, 0.55);
+  text-shadow: 0 2px 10px rgba(185, 166, 240, 0.25);
 }
 
 .turquoise-glow {
   box-shadow: 0 0 25px rgba(127, 220, 224, 0.32);
 }
 
-/* Light Pastel Day Mode Remapping:
-   - พื้นหลังย่อยเป็นสีฟ้าพาสเทลอ่อน (#EBF1FF) และม่วงลาเวนเดอร์อ่อน (#F2ECFF)
-   - ตัวอักษรหัวข้อใช้สีน้ำเงินครามพาสเทล (#34489E) แทนสีน้ำตาลหม่น */
+/* Dreamy Soft Pastel Day Mode Remapping:
+   - พื้นหลังหลักนวลเนียนสม่ำเสมอ (#EBF1FA)
+   - คอนเทนเนอร์และการ์ดทุกจุดใช้สีขาวนวล Frosted Glass กลมกลืนกัน ไม่กระโดด
+   - ตัวอักษรสีน้ำเงินครามพาสเทล (#283B76) สบายตาและคมชัด */
 html.theme-day body,
 html.theme-day .bg-\[\#0B1030\] {
-  background-color: #DCE8FF !important;
+  background-color: #EBF1FA !important;
   color: #25367A;
 }
 
@@ -149,8 +138,8 @@ html.theme-day .bg-\[\#0B1030\]\/65,
 html.theme-day .bg-\[\#0B1030\]\/60,
 html.theme-day .bg-\[\#0B1030\]\/55,
 html.theme-day .bg-\[\#0B1030\]\/50 {
-  background-color: rgba(232, 240, 255, 0.85) !important;
-  border-color: rgba(185, 166, 240, 0.55) !important;
+  background-color: rgba(246, 248, 255, 0.85) !important;
+  border-color: rgba(216, 206, 242, 0.6) !important;
 }
 
 html.theme-day .bg-\[\#131D47\],
@@ -159,21 +148,22 @@ html.theme-day .bg-\[\#131D47\]\/90,
 html.theme-day .bg-\[\#131D47\]\/85,
 html.theme-day .bg-\[\#131D47\]\/80 {
   background-color: rgba(255, 255, 255, 0.88) !important;
-  border-color: rgba(226, 178, 74, 0.55) !important;
+  border-color: rgba(222, 212, 245, 0.65) !important;
 }
 
 html.theme-day .bg-\[\#1B2A5C\],
 html.theme-day .bg-\[\#1B2A5C\]\/90,
 html.theme-day .bg-\[\#1B2A5C\]\/80 {
-  background-color: #E3EBFF !important;
-  border-color: rgba(185, 166, 240, 0.6) !important;
+  background-color: rgba(238, 243, 255, 0.9) !important;
+  border-color: rgba(206, 194, 240, 0.65) !important;
+  color: #2D3E78 !important;
 }
 
 html.theme-day .bg-\[\#080C26\]\/95,
 html.theme-day .bg-\[\#0E1538\]\/95 {
-  background-color: rgba(245, 248, 255, 0.92) !important;
-  border-top-color: rgba(226, 178, 74, 0.45) !important;
-  box-shadow: 0 -8px 24px rgba(78, 98, 178, 0.14) !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-top-color: rgba(220, 210, 242, 0.65) !important;
+  box-shadow: 0 -6px 20px rgba(98, 108, 168, 0.08) !important;
 }
 
 html.theme-day .text-\[\#F8F5EE\] {
@@ -181,11 +171,11 @@ html.theme-day .text-\[\#F8F5EE\] {
 }
 
 html.theme-day .text-\[\#D3DCF2\] {
-  color: #42559C !important;
+  color: #48599E !important;
 }
 
 html.theme-day .text-\[\#9AA8CC\] {
-  color: #6B7CB4 !important;
+  color: #6C7EB6 !important;
 }
 
 /* หัวข้อและตัวเลขเด่นในโหมดกลางวัน ใช้สีน้ำเงินครามพาสเทล (#35499E) สดใส ไม่ใช้สีน้ำตาล */
@@ -194,51 +184,58 @@ html.theme-day .text-\[\#F6E3A1\] {
 }
 
 html.theme-day .text-\[\#E6C36A\] {
-  color: #D49B2A !important;
+  color: #C98F20 !important;
 }
 
 html.theme-day .text-\[\#7FDCE0\],
 html.theme-day .text-\[\#7FDCE0\]\/90 {
-  color: #2E86B8 !important;
+  color: #23858A !important;
 }
 
 html.theme-day .text-\[\#8FD3C0\] {
-  color: #248F75 !important;
+  color: #208764 !important;
 }
 
 html.theme-day .text-\[\#B9A6F0\] {
-  color: #7452C8 !important;
+  color: #6D48C4 !important;
 }
 
 html.theme-day .text-\[\#F4A2A2\] {
   color: #D65A6A !important;
 }
 
+/* ปุ่มสีทอง/แท็บหลักในโหมดกลางวัน ใช้สีทองครีมนุ่มละมุน ไม่ตัดกับพื้นหลังจนแสบตา */
+html.theme-day .from-\[\#E6C36A\].to-\[\#F6E3A1\] {
+  background-image: linear-gradient(135deg, #FFE89E 0%, #FFD680 100%) !important;
+  color: #28376E !important;
+  box-shadow: 0 4px 16px rgba(240, 196, 92, 0.3) !important;
+}
+
 /* ชิปที่เลือกและเหรียญทองเลขคิวในโหมดกลางวันพาสเทล */
 html.theme-day .from-\[\#1B2A5C\].to-\[\#243875\] {
-  background-image: linear-gradient(135deg, #DDE8FF 0%, #EFE6FF 55%, #FFF3CC 100%) !important;
-  color: #2A3D8C !important;
-  border-color: #E2B24A !important;
-  box-shadow: 0 4px 14px rgba(185, 166, 240, 0.35) !important;
+  background-image: linear-gradient(135deg, #E6EFFF 0%, #F1E9FF 55%, #FFF2CC 100%) !important;
+  color: #283C88 !important;
+  border-color: #ECC066 !important;
+  box-shadow: 0 4px 14px rgba(185, 166, 240, 0.28) !important;
 }
 
 html.theme-day .from-\[\#1B2A5C\].to-\[\#0B1030\] {
-  background-image: linear-gradient(145deg, #FFFDF5 0%, #FFF2C2 55%, #EDE4FF 100%) !important;
+  background-image: linear-gradient(145deg, #FFFDF8 0%, #FFF4CC 55%, #F0E8FF 100%) !important;
 }
 
 html.theme-day .status-chip {
-  color: color-mix(in srgb, var(--chip-color, #7452C8) 55%, #1E2E6E) !important;
-  background-color: color-mix(in srgb, var(--chip-color, #B9A6F0) 28%, #FFFFFF) !important;
-  border-color: color-mix(in srgb, var(--chip-color, #B9A6F0) 75%, #C8B5F8) !important;
+  color: color-mix(in srgb, var(--chip-color, #6D48C4) 55%, #1E2E6E) !important;
+  background-color: color-mix(in srgb, var(--chip-color, #B9A6F0) 24%, #FFFFFF) !important;
+  border-color: color-mix(in srgb, var(--chip-color, #B9A6F0) 65%, #C8B5F8) !important;
 }
 
 /* ซุ้มโค้งมาสคอตในโหมดกลางวัน: ใช้สีฟ้าครามพาสเทลไล่ม่วงลาเวนเดอร์อ่อน เพื่อให้น้องแกะสีขาวและดาวสีทองโดดเด่น */
 html.theme-day .mascot-arch-inner {
-  background: linear-gradient(180deg, #637CE0 0%, #8B7AE6 58%, #7CC4D8 100%) !important;
+  background: linear-gradient(180deg, #6882E6 0%, #8E7FE8 58%, #80C8DC 100%) !important;
 }
 
 html.theme-day .mascot-arch-inner span {
-  background-color: rgba(255, 255, 255, 0.9) !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
   color: #35499E !important;
 }
 

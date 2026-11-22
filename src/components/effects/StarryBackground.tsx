@@ -8,8 +8,9 @@ interface StarryBackgroundProps {
 /**
  * พื้นหลังท้องฟ้าหอดูดาว รองรับ 2 โหมด:
  * 1. โหมดกลางคืน (Night Mode): น้ำเงินกลางคืนเข้ม (#0B1030 -> #1B2A5C) + ดาวสีทอง
- * 2. โหมดกลางวันพาสเทล (Light Pastel Day Mode): ท้องฟ้าสีอ่อนละมุน
- *    ไล่เฉด ฟ้าครามพาสเทลอ่อน (#C8DCFF) -> ม่วงลาเวนเดอร์อ่อน (#E5DAFF) -> เขียวมินต์พาสเทลอ่อน (#CFF6EA) -> ทองครีมอ่อน (#FFF3CC)
+ * 2. โหมดกลางวันพาสเทล (Dreamy Soft Pastel Day Mode):
+ *    ท้องฟ้าสีฟุ้งๆ นวลๆ สม่ำเสมอ ไล่เฉดฟ้าครามพาสเทลนวล (#E6EEFA) -> ม่วงลาเวนเดอร์นวล (#EAE5F7) -> ครีมชมพูนวล (#F4EDF8)
+ *    พร้อมแสงออโรร่ากระจายตัวเนียนตา (Diffuse Glow) ไม่มีรอยต่อหรือหย่อมสีตัดกัน
  */
 export const StarryBackground: React.FC<StarryBackgroundProps> = ({
   themeMode = 'night',
@@ -21,58 +22,57 @@ export const StarryBackground: React.FC<StarryBackgroundProps> = ({
       className="fixed inset-0 pointer-events-none overflow-hidden z-0 transition-colors duration-500"
       aria-hidden="true"
     >
-      {/* พื้นหลังไล่เฉดตามโหมด */}
+      {/* พื้นหลังหลักไล่เฉดเนียนนวลสม่ำเสมอ */}
       <div
         className="absolute inset-0 transition-all duration-500"
         style={{
           background: isDay
-            ? 'linear-gradient(145deg, #C7DBFF 0%, #E3D8FF 36%, #FFF5D9 68%, #CCF4E8 100%)'
+            ? 'linear-gradient(180deg, #E6EEFA 0%, #ECE6F8 50%, #F5EDF8 100%)'
             : 'radial-gradient(circle at 50% 12%, rgba(27, 42, 92, 0.95) 0%, rgba(15, 23, 62, 0.98) 52%, #0B1030 100%)',
         }}
       />
 
-      {/* แสงออโรร่าพาสเทลด้านบน (ฟ้าครามพาสเทล + ม่วงลาเวนเดอร์ + ทองครีม) */}
+      {/* แสงฟุ้งนวลเนียนขนาดใหญ่ กระจายตัวสม่ำเสมอทั่วทั้งจอ (Diffuse Ambient Aura) */}
       <div
-        className="absolute -top-24 left-1/2 -translate-x-1/2 w-[640px] h-[640px] rounded-full blur-3xl transition-all duration-500"
+        className="absolute -top-32 left-1/2 -translate-x-1/2 w-[900px] h-[720px] rounded-full blur-[110px] transition-all duration-500"
         style={{
-          opacity: isDay ? 0.8 : 0.25,
+          opacity: isDay ? 0.65 : 0.25,
           background: isDay
-            ? 'radial-gradient(circle, rgba(255,232,158,0.75) 0%, rgba(196,176,255,0.55) 45%, rgba(154,194,255,0.45) 75%, transparent 90%)'
+            ? 'radial-gradient(circle, rgba(255, 245, 218, 0.8) 0%, rgba(226, 214, 255, 0.5) 45%, rgba(198, 222, 255, 0.35) 75%, transparent 92%)'
             : 'radial-gradient(circle, rgba(127,220,224,0.45) 0%, rgba(185,166,240,0.18) 48%, transparent 72%)',
         }}
       />
 
       {isDay && (
         <>
-          {/* ปุยเมฆสีเขียวมินต์พาสเทลอ่อนด้านซ้าย และม่วงลาเวนเดอร์อมชมพูพาสเทลด้านขวา */}
+          {/* เมฆแสงพาสเทลฟุ้งละมุนซ้ายและขวา กระจายตัวกว้างและกลมกลืนกับฉากหลัง */}
           <div
-            className="absolute top-[30%] -left-24 w-[480px] h-[480px] rounded-full blur-3xl opacity-75"
+            className="absolute top-[25%] -left-32 w-[650px] h-[650px] rounded-full blur-[130px] opacity-45"
             style={{
               background:
-                'radial-gradient(circle, rgba(143, 228, 204, 0.65) 0%, rgba(162, 204, 255, 0.4) 55%, transparent 78%)',
+                'radial-gradient(circle, rgba(210, 238, 248, 0.7) 0%, rgba(230, 220, 255, 0.45) 55%, transparent 80%)',
             }}
           />
           <div
-            className="absolute bottom-[5%] -right-24 w-[500px] h-[500px] rounded-full blur-3xl opacity-75"
+            className="absolute bottom-[0%] -right-32 w-[700px] h-[700px] rounded-full blur-[140px] opacity-45"
             style={{
               background:
-                'radial-gradient(circle, rgba(202, 178, 255, 0.7) 0%, rgba(255, 210, 232, 0.45) 55%, transparent 78%)',
+                'radial-gradient(circle, rgba(238, 222, 255, 0.75) 0%, rgba(255, 232, 242, 0.45) 55%, transparent 80%)',
             }}
           />
         </>
       )}
 
-      {/* ดวงอาทิตย์พาสเทลทองละมุน (กลางวัน) หรือ วงแหวนสุริยุปราคาเทอร์ควอยซ์ (กลางคืน) */}
+      {/* ดวงดาวแห่งรุ่งอรุณ/พระอาทิตย์พาสเทลฟุ้งละมุน (กลางวัน) หรือ วงแหวนสุริยุปราคา (กลางคืน) */}
       <div className="absolute top-12 right-[8%] md:right-[16%] w-24 h-24 md:w-32 md:h-32 animate-pulse-halo">
         {isDay ? (
           <div
             className="w-full h-full rounded-full"
             style={{
               background:
-                'radial-gradient(circle, #FFFFFF 0%, #FFF2BE 52%, rgba(246, 208, 112, 0.45) 100%)',
+                'radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 242, 204, 0.75) 40%, rgba(228, 212, 255, 0.35) 75%, transparent 100%)',
               boxShadow:
-                '0 0 40px 12px rgba(246, 214, 122, 0.6), 0 0 70px 24px rgba(196, 176, 255, 0.45)',
-              border: '2px solid rgba(240, 196, 92, 0.85)',
+                '0 0 50px 18px rgba(255, 238, 185, 0.5), 0 0 90px 35px rgba(218, 200, 255, 0.35)',
             }}
           />
         ) : (
