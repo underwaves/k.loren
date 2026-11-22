@@ -1,6 +1,7 @@
 -- Seed Data for Local Development (seed.sql)
 -- ข้อมูลตัวอย่าง 6 รายการ ชื่อสมมติ ครบทุกสถานะหลัก
 
+DELETE FROM login_attempts;
 DELETE FROM queues;
 
 INSERT INTO queues (

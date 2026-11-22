@@ -1,5 +1,48 @@
 import { z } from 'zod';
 
+const INTERNAL_MEDIA_PATH_REGEX = /^\/api\/media\/[A-Za-z0-9._-]+$/;
+
+function isValidHttpsUrl(value: string): boolean {
+  if (/\s/.test(value)) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' && Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function isValidMascotUrl(value: string): boolean {
+  if (!value) return true;
+  if (/\s/.test(value)) return false;
+  if (value.startsWith('/')) {
+    if (value.includes('..') || value.startsWith('//')) return false;
+    return INTERNAL_MEDIA_PATH_REGEX.test(value);
+  }
+  return isValidHttpsUrl(value);
+}
+
+const httpsUrlOrEmptySchema = z
+  .string()
+  .trim()
+  .max(500, 'URL ยาวเกินกำหนด')
+  .optional()
+  .default('')
+  .refine((val) => val === '' || isValidHttpsUrl(val), {
+    message: 'ลิงก์ต้องเป็น URL ที่ขึ้นต้นด้วย https:// เท่านั้น (หรือเว้นว่างไว้)',
+  });
+
+const mascotUrlSchema = z
+  .string()
+  .trim()
+  .max(1000, 'URL รูปมาสคอตยาวเกินกำหนด')
+  .optional()
+  .default('')
+  .refine((val) => isValidMascotUrl(val), {
+    message:
+      'รูปมาสคอตต้องเป็น URL ที่ขึ้นต้นด้วย https:// หรือพาธภายใน /api/media/... เท่านั้น',
+  });
+
 export const loginSchema = z.object({
   password: z.string().min(1, 'กรุณากรอกรหัสผ่าน'),
 });
@@ -30,7 +73,12 @@ export const queueQuickPatchSchema = z.object({
 });
 
 export const reorderSchema = z.object({
-  orderedIds: z.array(z.number().int().positive()).min(1),
+  orderedIds: z
+    .array(z.number().int().positive())
+    .min(1, 'กรุณาระบุรายการที่ต้องการจัดลำดับ')
+    .refine((ids) => new Set(ids).size === ids.length, {
+      message: 'พบรหัสรายการซ้ำกันในคำขอจัดลำดับ',
+    }),
 });
 
 export const workTypeCreateSchema = z.object({
@@ -57,13 +105,13 @@ export const statusUpdateSchema = statusCreateSchema.partial();
 export const siteSettingsUpdateSchema = z.object({
   shop_name: z.string().trim().min(1, 'กรุณาระบุชื่อร้าน').max(100),
   queue_name: z.string().trim().min(1, 'กรุณาระบุชื่อสำหรับลงคิว').max(100),
-  mascot_url: z.string().trim().max(1000).optional().default(''),
+  mascot_url: mascotUrlSchema,
   announcement: z.string().trim().max(1000).optional().default(''),
   shop_state: z.enum(['open', 'full', 'closed']),
   next_queue_date: z.string().trim().max(100).optional().default(''),
   facebook_name: z.string().trim().max(120).optional().default('Loren Tzx'),
-  facebook_url: z.string().trim().max(500).optional().default(''),
+  facebook_url: httpsUrlOrEmptySchema,
   instagram_name: z.string().trim().max(120).optional().default('lorentzx_pi3.14'),
-  instagram_url: z.string().trim().max(500).optional().default(''),
+  instagram_url: httpsUrlOrEmptySchema,
   date_format: z.enum(['dd/mm/yy_be', 'dd/mm/yyyy_be', 'dd_mmm_yyyy_ad']),
 });

@@ -45,10 +45,10 @@ npm install
 ```bash
 cp .dev.vars.example .dev.vars
 ```
-ตัวอย่างเนื้อหาใน `.dev.vars`:
+ตัวอย่างเนื้อหาใน `.dev.vars` (ห้ามนำค่าจริงใส่ใน Git หรือเอกสารสาธารณะ):
 ```ini
-ADMIN_PASSWORD=lorentzx2026
-SESSION_SECRET=your-local-hmac-secret-key-at-least-32-chars
+ADMIN_PASSWORD=change-me-admin-password
+SESSION_SECRET=change-me-super-secret-hmac-key-at-least-32-chars
 ```
 
 ### 1.3 สร้างตารางและใส่ข้อมูลตัวอย่างใน Local D1
@@ -76,7 +76,7 @@ npm run dev
    npx wrangler d1 create lorentzx-queue-db
    npx wrangler r2 bucket create lorentzx-media
    ```
-3. รัน Migrations สร้างตารางบน Production D1:
+3. รัน Migrations สร้างตารางและดัชนีป้องกันเลขคิวซ้ำบน Production D1 (`0001_init.sql` และ `0002_unique_active_queue_no.sql` ซึ่งออกแบบแบบ Backward-compatible):
    ```bash
    npx wrangler d1 migrations apply lorentzx-queue-db --remote
    ```

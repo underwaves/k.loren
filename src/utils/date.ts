@@ -4,6 +4,36 @@ const SHORT_MONTHS_EN = [
 ];
 
 /**
+ * แปลงสตริงวันที่ ISO (YYYY-MM-DD หรือ YYYY-MM-DD HH:mm:ss) เป็น Date ณ เวลา 00:00:00 ตามเวลาท้องถิ่น
+ * คืนค่า null หากรูปแบบไม่ถูกต้องหรือเป็นวันที่ไม่มีอยู่จริงในปฏิทิน
+ */
+function parseCalendarDateAtMidnight(dateStr: string | null | undefined): Date | null {
+  if (!dateStr || !dateStr.trim()) return null;
+  const clean = dateStr.trim().split('T')[0].split(' ')[0];
+  const parts = clean.split('-');
+  if (parts.length !== 3) return null;
+
+  let yearAD = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10);
+  const day = parseInt(parts[2], 10);
+  if (isNaN(yearAD) || isNaN(month) || isNaN(day) || month < 1 || month > 12 || day < 1 || day > 31) {
+    return null;
+  }
+  if (yearAD >= 2400) yearAD -= 543;
+
+  const parsed = new Date(yearAD, month - 1, day);
+  if (
+    isNaN(parsed.getTime()) ||
+    parsed.getFullYear() !== yearAD ||
+    parsed.getMonth() !== month - 1 ||
+    parsed.getDate() !== day
+  ) {
+    return null;
+  }
+  return parsed;
+}
+
+/**
  * แปลงวันที่ ISO (YYYY-MM-DD หรือ YYYY-MM-DD HH:mm:ss) เป็นรูปแบบที่ตั้งค่าไว้ในร้าน
  * ค่าเริ่มต้น: dd/mm/yy พ.ศ. เช่น 21/11/69
  */
@@ -39,34 +69,32 @@ export function formatDisplayDate(
 }
 
 /**
- * คำนวณสถานะเดดไลน์ (เลยกำหนด / ใกล้เดดไลน์ภายใน 3 วัน / ปกติ)
+ * คำนวณสถานะเดดไลน์เทียบตามวันปฏิทิน (Calendar Day Difference ณ เวลา 00:00:00):
+ * - diffDays < 0 (ก่อนวันนี้): 'overdue' (งานเลยเดดไลน์)
+ * - 0 <= diffDays <= 3 (วันนี้ และอีก 1–3 วันข้างหน้า): 'soon' (งานใกล้เดดไลน์ใน 3 วัน)
+ * - diffDays > 3 (ตั้งแต่ 4 วันขึ้นไป): 'normal'
  */
 export function getDeadlineStatus(
   deadlineStr: string | null | undefined,
   isDone: boolean
 ): 'overdue' | 'soon' | 'normal' | 'none' {
-  if (!deadlineStr || !deadlineStr.trim() || isDone) return 'none';
-  const clean = deadlineStr.trim().split('T')[0].split(' ')[0];
-  const parts = clean.split('-');
-  if (parts.length !== 3) return 'none';
+  if (isDone) return 'none';
+  const deadlineMidnight = parseCalendarDateAtMidnight(deadlineStr);
+  if (!deadlineMidnight) return 'none';
 
-  let yearAD = parseInt(parts[0], 10);
-  if (yearAD >= 2400) yearAD -= 543;
-  const month = parseInt(parts[1], 10) - 1;
-  const day = parseInt(parts[2], 10);
-
-  const deadlineDate = new Date(yearAD, month, day, 23, 59, 59);
   const now = new Date();
-  const diffMs = deadlineDate.getTime() - now.getTime();
-  const diffDays = diffMs / (1000 * 60 * 60 * 24);
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round(
+    (deadlineMidnight.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24)
+  );
 
   if (diffDays < 0) return 'overdue';
-  if (diffDays <= 4) return 'soon';
+  if (diffDays <= 3) return 'soon';
   return 'normal';
 }
 
 /**
- * คำนวณข้อความจำนวนวันที่เหลือสำหรับแสดงคู่กับเส้นลูกศร วันที่สั่ง → เดดไลน์
+ * คำนวณข้อความจำนวนวันที่เหลือตามวันปฏิทิน
  * เช่น "เหลืออีก N วัน", "ครบกำหนดวันนี้", หรือ "เลยกำหนด N วัน"
  */
 export function getDaysRemainingInfo(
@@ -82,21 +110,13 @@ export function getDaysRemainingInfo(
   if (!deadlineStr || !deadlineStr.trim()) {
     return { label: 'ไม่ระบุวันส่ง', tone: 'neutral' };
   }
-  const clean = deadlineStr.trim().split('T')[0].split(' ')[0];
-  const parts = clean.split('-');
-  if (parts.length !== 3) {
+  const targetMidnight = parseCalendarDateAtMidnight(deadlineStr);
+  if (!targetMidnight) {
     return { label: deadlineStr, tone: 'neutral' };
   }
 
-  let yearAD = parseInt(parts[0], 10);
-  if (yearAD >= 2400) yearAD -= 543;
-  const month = parseInt(parts[1], 10) - 1;
-  const day = parseInt(parts[2], 10);
-
   const now = new Date();
   const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const targetMidnight = new Date(yearAD, month, day);
-
   const diffDays = Math.round(
     (targetMidnight.getTime() - todayMidnight.getTime()) / (1000 * 60 * 60 * 24)
   );

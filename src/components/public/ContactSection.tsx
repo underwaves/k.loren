@@ -1,6 +1,7 @@
 import React from 'react';
 import { ExternalLink, Sparkles } from 'lucide-react';
 import type { SiteSettings } from '../../types/api';
+import { sanitizeHttpsUrl } from '../../utils/url';
 import { BlueCrystalSvg, VintageKeySvg } from '../svg/CelestialMotifs';
 
 interface ContactSectionProps {
@@ -14,11 +15,15 @@ interface ContactSectionProps {
  */
 export const ContactSection: React.FC<ContactSectionProps> = ({ settings }) => {
   const fbName = settings.facebook_name || 'Loren Tzx';
-  const fbUrl =
-    settings.facebook_url || 'https://www.facebook.com/search/top?q=Loren%20Tzx';
+  const fbUrl = sanitizeHttpsUrl(
+    settings.facebook_url,
+    'https://www.facebook.com/search/top?q=Loren%20Tzx'
+  );
   const igName = settings.instagram_name || 'lorentzx_pi3.14';
-  const igUrl =
-    settings.instagram_url || 'https://www.instagram.com/lorentzx_pi3.14/';
+  const igUrl = sanitizeHttpsUrl(
+    settings.instagram_url,
+    'https://www.instagram.com/lorentzx_pi3.14/'
+  );
 
   return (
     <section

@@ -40,8 +40,32 @@ function getClientIp(c: { req: { header: (name: string) => string | undefined } 
 }
 
 /**
+ * คำนวณเลขคิวถัดไปจากรายการคิวที่ยังไม่ถูกลบ (is_deleted = 0)
+ * คงรูปแบบเลขคิว 2 หลัก เช่น "01", "02" (หรือตามความยาวเดิมหากมากกว่า 2 หลัก)
+ */
+async function computeNextQueueNo(
+  db: D1Database,
+  minPadLength = 2
+): Promise<string> {
+  const rows = await db
+    .prepare('SELECT queue_no FROM queues WHERE is_deleted = 0')
+    .all<{ queue_no: string }>();
+
+  let maxNum = 0;
+  for (const r of rows.results ?? []) {
+    const numMatch = r.queue_no.match(/\d+/);
+    if (numMatch) {
+      const val = parseInt(numMatch[0], 10);
+      if (!isNaN(val) && val > maxNum) maxNum = val;
+    }
+  }
+  return String(maxNum + 1).padStart(Math.max(2, minPadLength), '0');
+}
+
+/**
  * POST /api/admin/login
  * ตรวจสอบรหัสผ่านเจ้าของร้านแบบ constant-time + จำกัดการล็อกอินผิด 5 ครั้ง/10 นาทีต่อ IP ใน D1
+ * ใช้ Atomic Conditional INSERT จองสิทธิ์ก่อนตรวจรหัสผ่าน เพื่อป้องกัน Concurrent Requests ข้ามลิมิต 5 ครั้ง
  */
 adminRoutes.post('/login', async (c) => {
   const adminPassword = c.env.ADMIN_PASSWORD;
@@ -77,14 +101,20 @@ adminRoutes.post('/login', async (c) => {
   // ล้างประวัติการล็อกอินผิดที่เก่ากว่า 10 นาที
   await db.prepare('DELETE FROM login_attempts WHERE attempted_at < ?').bind(cutoffSec).run();
 
-  // นับจำนวนครั้งที่ล็อกอินผิดใน 10 นาทีล่าสุด
-  const countRow = await db
-    .prepare('SELECT COUNT(*) as cnt FROM login_attempts WHERE ip = ? AND attempted_at >= ?')
-    .bind(ip, cutoffSec)
-    .first<{ cnt: number }>();
+  // จองสิทธิ์การล็อกอินแบบ Atomic ในคำสั่งเดียว:
+  // หากจำนวนครั้งใน 10 นาทีล่าสุดถึง 5 ครั้งแล้ว จะ INSERT ไม่เข้า (meta.changes === 0) แม้ส่งคำขอพร้อมกันหลายรายการ
+  const reserveRes = await db
+    .prepare(
+      `INSERT INTO login_attempts (ip, attempted_at)
+       SELECT ?, ?
+       WHERE (
+         SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND attempted_at >= ?
+       ) < ?`
+    )
+    .bind(ip, nowSec, ip, cutoffSec, RATE_LIMIT_MAX_ATTEMPTS)
+    .run();
 
-  const attempts = countRow?.cnt ?? 0;
-  if (attempts >= RATE_LIMIT_MAX_ATTEMPTS) {
+  if ((reserveRes.meta.changes ?? 0) === 0) {
     return c.json(
       {
         error:
@@ -96,12 +126,13 @@ adminRoutes.post('/login', async (c) => {
 
   const isMatch = await verifyPasswordConstantTime(parsed.data.password, adminPassword);
   if (!isMatch) {
-    await db
-      .prepare('INSERT INTO login_attempts (ip, attempted_at) VALUES (?, ?)')
-      .bind(ip, nowSec)
-      .run();
+    const countRow = await db
+      .prepare('SELECT COUNT(*) as cnt FROM login_attempts WHERE ip = ? AND attempted_at >= ?')
+      .bind(ip, cutoffSec)
+      .first<{ cnt: number }>();
 
-    const remaining = Math.max(0, RATE_LIMIT_MAX_ATTEMPTS - (attempts + 1));
+    const currentAttempts = countRow?.cnt ?? 1;
+    const remaining = Math.max(0, RATE_LIMIT_MAX_ATTEMPTS - currentAttempts);
     return c.json(
       {
         error: `รหัสผ่านไม่ถูกต้อง (เหลือโอกาสลองอีก ${remaining} ครั้ง)`,
@@ -110,7 +141,7 @@ adminRoutes.post('/login', async (c) => {
     );
   }
 
-  // ล็อกอินสำเร็จ ล้างประวัติการล็อกอินผิดของ IP นี้
+  // ล็อกอินสำเร็จ ล้างประวัติการล็อกอินผิดของ IP นี้ทั้งหมด
   await db.prepare('DELETE FROM login_attempts WHERE ip = ?').bind(ip).run();
 
   const token = await createSessionToken(sessionSecret);
@@ -167,7 +198,6 @@ adminRoutes.get('/overview', async (c) => {
 
   const queues = queuesRes.results ?? [];
 
-  // คำนวณเลขคิวถัดไปอัตโนมัติ เช่น "07"
   let maxNum = 0;
   for (const q of queues) {
     const numMatch = q.queue_no.match(/\d+/);
@@ -190,7 +220,10 @@ adminRoutes.get('/overview', async (c) => {
 
 /**
  * POST /api/admin/queues
- * ลงคิวใหม่
+ * ลงคิวใหม่แบบปลอดภัยต่อ Concurrency:
+ * - คำนวณ sort_order และตรวจ queue_no ซ้ำแบบ Atomic ในคำสั่ง INSERT ... SELECT ... WHERE NOT EXISTS
+ * - หากเลขคิวที่เป็นตัวเลขล้วน (เช่น "07") ชนกับคำขออื่นที่เข้ามาพร้อมกัน จะรันเลขคิวถัดไปให้อัตโนมัติโดยคงรูปแบบเดิม
+ * - หากเป็นรหัสคิวที่ตั้งเองแล้วซ้ำ จะตอบกลับ 409 Conflict
  */
 adminRoutes.post('/queues', async (c) => {
   let body: unknown;
@@ -207,45 +240,80 @@ adminRoutes.post('/queues', async (c) => {
 
   const data = parsed.data;
   const db = c.env.DB;
+  const isPureNumericQueueNo = /^\d+$/.test(data.queue_no);
+  const maxAttempts = isPureNumericQueueNo ? 5 : 1;
+  let candidateQueueNo = data.queue_no;
 
-  const maxSortRow = await db
-    .prepare('SELECT COALESCE(MAX(sort_order), 0) AS max_sort FROM queues WHERE is_deleted = 0')
-    .first<{ max_sort: number }>();
-  const nextSort = (maxSortRow?.max_sort ?? 0) + 1;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      const res = await db
+        .prepare(
+          `INSERT INTO queues (
+            queue_no, customer_display_name, customer_contact, work_type_id,
+            detail, order_date, deadline, status_id, progress,
+            price, internal_note, hide_name, sort_order, archived,
+            is_deleted, created_at, updated_at
+          )
+          SELECT
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+            COALESCE((SELECT MAX(sort_order) FROM queues WHERE is_deleted = 0), 0) + 1,
+            ?, 0, datetime('now'), datetime('now')
+          WHERE NOT EXISTS (
+            SELECT 1 FROM queues WHERE queue_no = ? AND is_deleted = 0
+          )`
+        )
+        .bind(
+          candidateQueueNo,
+          data.customer_display_name,
+          data.customer_contact,
+          data.work_type_id,
+          data.detail,
+          data.order_date,
+          data.deadline,
+          data.status_id,
+          data.progress,
+          data.price,
+          data.internal_note,
+          data.hide_name ? 1 : 0,
+          data.archived ? 1 : 0,
+          candidateQueueNo
+        )
+        .run();
 
-  const res = await db
-    .prepare(
-      `INSERT INTO queues (
-        queue_no, customer_display_name, customer_contact, work_type_id,
-        detail, order_date, deadline, status_id, progress,
-        price, internal_note, hide_name, sort_order, archived,
-        is_deleted, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, datetime('now'), datetime('now'))`
-    )
-    .bind(
-      data.queue_no,
-      data.customer_display_name,
-      data.customer_contact,
-      data.work_type_id,
-      data.detail,
-      data.order_date,
-      data.deadline,
-      data.status_id,
-      data.progress,
-      data.price,
-      data.internal_note,
-      data.hide_name ? 1 : 0,
-      nextSort,
-      data.archived ? 1 : 0
-    )
-    .run();
+      if ((res.meta.changes ?? 0) > 0) {
+        return c.json(
+          {
+            ok: true,
+            id: res.meta.last_row_id,
+            queue_no: candidateQueueNo,
+          },
+          201
+        );
+      }
+    } catch (err) {
+      // กรณีติด UNIQUE constraint จาก idx_queues_unique_active_no เมื่อเกิดการชนกันระดับเสี้ยววินาที
+      const msg = String(err);
+      if (!msg.includes('UNIQUE')) {
+        throw err;
+      }
+    }
 
-  return c.json({ ok: true, id: res.meta.last_row_id }, 201);
+    if (isPureNumericQueueNo) {
+      candidateQueueNo = await computeNextQueueNo(db, data.queue_no.length);
+    }
+  }
+
+  return c.json(
+    {
+      error: `เลขคิว "${data.queue_no}" มีอยู่ในระบบแล้ว กรุณาระบุเลขคิวอื่น`,
+    },
+    409
+  );
 });
 
 /**
  * PUT /api/admin/queues/:id
- * แก้ไขข้อมูลคิวทั้งหมด
+ * แก้ไขข้อมูลคิวทั้งหมด พร้อมป้องกันการเปลี่ยนเลขคิวไปซ้ำกับคิวอื่นที่ยังใช้งานอยู่
  */
 adminRoutes.put('/queues/:id', async (c) => {
   const id = parseInt(c.req.param('id'), 10);
@@ -274,42 +342,72 @@ adminRoutes.put('/queues/:id', async (c) => {
     return c.json({ error: 'ไม่พบคิวที่ต้องการแก้ไข' }, 404);
   }
 
-  await db
-    .prepare(
-      `UPDATE queues SET
-        queue_no = ?,
-        customer_display_name = ?,
-        customer_contact = ?,
-        work_type_id = ?,
-        detail = ?,
-        order_date = ?,
-        deadline = ?,
-        status_id = ?,
-        progress = ?,
-        price = ?,
-        internal_note = ?,
-        hide_name = ?,
-        archived = ?,
-        updated_at = datetime('now')
-      WHERE id = ?`
-    )
-    .bind(
-      d.queue_no ?? existing.queue_no,
-      d.customer_display_name ?? existing.customer_display_name,
-      d.customer_contact ?? existing.customer_contact,
-      d.work_type_id !== undefined ? d.work_type_id : existing.work_type_id,
-      d.detail ?? existing.detail,
-      d.order_date ?? existing.order_date,
-      d.deadline ?? existing.deadline,
-      d.status_id !== undefined ? d.status_id : existing.status_id,
-      d.progress ?? existing.progress,
-      d.price ?? existing.price,
-      d.internal_note ?? existing.internal_note,
-      d.hide_name !== undefined ? (d.hide_name ? 1 : 0) : existing.hide_name,
-      d.archived !== undefined ? (d.archived ? 1 : 0) : existing.archived,
-      id
-    )
-    .run();
+  const targetQueueNo = d.queue_no ?? existing.queue_no;
+
+  try {
+    const updateRes = await db
+      .prepare(
+        `UPDATE queues SET
+          queue_no = ?,
+          customer_display_name = ?,
+          customer_contact = ?,
+          work_type_id = ?,
+          detail = ?,
+          order_date = ?,
+          deadline = ?,
+          status_id = ?,
+          progress = ?,
+          price = ?,
+          internal_note = ?,
+          hide_name = ?,
+          archived = ?,
+          updated_at = datetime('now')
+        WHERE id = ?
+          AND is_deleted = 0
+          AND NOT EXISTS (
+            SELECT 1 FROM queues
+            WHERE queue_no = ? AND is_deleted = 0 AND id != ?
+          )`
+      )
+      .bind(
+        targetQueueNo,
+        d.customer_display_name ?? existing.customer_display_name,
+        d.customer_contact ?? existing.customer_contact,
+        d.work_type_id !== undefined ? d.work_type_id : existing.work_type_id,
+        d.detail ?? existing.detail,
+        d.order_date ?? existing.order_date,
+        d.deadline ?? existing.deadline,
+        d.status_id !== undefined ? d.status_id : existing.status_id,
+        d.progress ?? existing.progress,
+        d.price ?? existing.price,
+        d.internal_note ?? existing.internal_note,
+        d.hide_name !== undefined ? (d.hide_name ? 1 : 0) : existing.hide_name,
+        d.archived !== undefined ? (d.archived ? 1 : 0) : existing.archived,
+        id,
+        targetQueueNo,
+        id
+      )
+      .run();
+
+    if ((updateRes.meta.changes ?? 0) === 0) {
+      return c.json(
+        {
+          error: `เลขคิว "${targetQueueNo}" ซ้ำกับคิวอื่นที่มีอยู่ในระบบ`,
+        },
+        409
+      );
+    }
+  } catch (err) {
+    if (String(err).includes('UNIQUE')) {
+      return c.json(
+        {
+          error: `เลขคิว "${targetQueueNo}" ซ้ำกับคิวอื่นที่มีอยู่ในระบบ`,
+        },
+        409
+      );
+    }
+    throw err;
+  }
 
   return c.json({ ok: true });
 });
@@ -369,7 +467,8 @@ adminRoutes.patch('/queues/:id/quick', async (c) => {
 
 /**
  * POST /api/admin/queues/reorder
- * เรียงลำดับคิวใหม่
+ * เรียงลำดับเฉพาะคิวที่เปิดใช้งานอยู่ (is_deleted = 0 และ archived = 0) เท่านั้น
+ * ไม่แตะต้องหรือทำให้คิวที่ถูก archive หรือ soft-delete เสียลำดับ
  */
 adminRoutes.post('/queues/reorder', async (c) => {
   let body: unknown;
@@ -381,16 +480,50 @@ adminRoutes.post('/queues/reorder', async (c) => {
 
   const parsed = reorderSchema.safeParse(body);
   if (!parsed.success) {
-    return c.json({ error: 'รายการลำดับไม่ถูกต้อง' }, 400);
+    return c.json(
+      { error: parsed.error.issues[0]?.message || 'รายการลำดับไม่ถูกต้อง' },
+      400
+    );
   }
 
   const db = c.env.DB;
-  const statements = parsed.data.orderedIds.map((queueId, idx) =>
+  const activeRes = await db
+    .prepare(
+      'SELECT id FROM queues WHERE is_deleted = 0 AND archived = 0 ORDER BY sort_order ASC, id ASC'
+    )
+    .all<{ id: number }>();
+  const activeIds = (activeRes.results ?? []).map((r) => r.id);
+  const activeIdSet = new Set(activeIds);
+
+  for (const id of parsed.data.orderedIds) {
+    if (!activeIdSet.has(id)) {
+      return c.json(
+        {
+          error:
+            'พบรายการคิวที่ไม่ถูกต้อง หรือเป็นคิวที่ถูกเก็บเข้าคลัง (Archive) / ลบไปแล้ว',
+        },
+        400
+      );
+    }
+  }
+
+  // คงลำดับคิวที่อาจเพิ่งถูกเพิ่มเข้ามาและไม่ได้อยู่ใน orderedIds ต่อท้ายอย่างปลอดภัย
+  const providedSet = new Set(parsed.data.orderedIds);
+  const finalOrderedIds = [
+    ...parsed.data.orderedIds,
+    ...activeIds.filter((id) => !providedSet.has(id)),
+  ];
+
+  const statements = finalOrderedIds.map((queueId, idx) =>
     db
-      .prepare('UPDATE queues SET sort_order = ? WHERE id = ?')
+      .prepare(
+        'UPDATE queues SET sort_order = ? WHERE id = ? AND is_deleted = 0 AND archived = 0'
+      )
       .bind(idx + 1, queueId)
   );
-  await db.batch(statements);
+  if (statements.length > 0) {
+    await db.batch(statements);
+  }
 
   return c.json({ ok: true });
 });
@@ -488,14 +621,39 @@ adminRoutes.delete('/work-types/:id', async (c) => {
 
 adminRoutes.post('/work-types/reorder', async (c) => {
   const parsed = reorderSchema.safeParse(await c.req.json().catch(() => null));
-  if (!parsed.success) return c.json({ error: 'ข้อมูลลำดับไม่ถูกต้อง' }, 400);
+  if (!parsed.success) {
+    return c.json(
+      { error: parsed.error.issues[0]?.message || 'ข้อมูลลำดับไม่ถูกต้อง' },
+      400
+    );
+  }
 
   const db = c.env.DB;
-  await db.batch(
-    parsed.data.orderedIds.map((id, idx) =>
-      db.prepare('UPDATE work_types SET sort_order = ? WHERE id = ?').bind(idx + 1, id)
-    )
-  );
+  const existingRes = await db
+    .prepare('SELECT id FROM work_types ORDER BY sort_order ASC, id ASC')
+    .all<{ id: number }>();
+  const existingIds = (existingRes.results ?? []).map((r) => r.id);
+  const existingSet = new Set(existingIds);
+
+  for (const id of parsed.data.orderedIds) {
+    if (!existingSet.has(id)) {
+      return c.json({ error: 'พบรหัสประเภทงานที่ไม่ถูกต้องในรายการจัดลำดับ' }, 400);
+    }
+  }
+
+  const providedSet = new Set(parsed.data.orderedIds);
+  const finalOrderedIds = [
+    ...parsed.data.orderedIds,
+    ...existingIds.filter((id) => !providedSet.has(id)),
+  ];
+
+  if (finalOrderedIds.length > 0) {
+    await db.batch(
+      finalOrderedIds.map((id, idx) =>
+        db.prepare('UPDATE work_types SET sort_order = ? WHERE id = ?').bind(idx + 1, id)
+      )
+    );
+  }
   return c.json({ ok: true });
 });
 
@@ -594,14 +752,39 @@ adminRoutes.delete('/statuses/:id', async (c) => {
 
 adminRoutes.post('/statuses/reorder', async (c) => {
   const parsed = reorderSchema.safeParse(await c.req.json().catch(() => null));
-  if (!parsed.success) return c.json({ error: 'ข้อมูลลำดับไม่ถูกต้อง' }, 400);
+  if (!parsed.success) {
+    return c.json(
+      { error: parsed.error.issues[0]?.message || 'ข้อมูลลำดับไม่ถูกต้อง' },
+      400
+    );
+  }
 
   const db = c.env.DB;
-  await db.batch(
-    parsed.data.orderedIds.map((id, idx) =>
-      db.prepare('UPDATE statuses SET sort_order = ? WHERE id = ?').bind(idx + 1, id)
-    )
-  );
+  const existingRes = await db
+    .prepare('SELECT id FROM statuses ORDER BY sort_order ASC, id ASC')
+    .all<{ id: number }>();
+  const existingIds = (existingRes.results ?? []).map((r) => r.id);
+  const existingSet = new Set(existingIds);
+
+  for (const id of parsed.data.orderedIds) {
+    if (!existingSet.has(id)) {
+      return c.json({ error: 'พบรหัสสถานะที่ไม่ถูกต้องในรายการจัดลำดับ' }, 400);
+    }
+  }
+
+  const providedSet = new Set(parsed.data.orderedIds);
+  const finalOrderedIds = [
+    ...parsed.data.orderedIds,
+    ...existingIds.filter((id) => !providedSet.has(id)),
+  ];
+
+  if (finalOrderedIds.length > 0) {
+    await db.batch(
+      finalOrderedIds.map((id, idx) =>
+        db.prepare('UPDATE statuses SET sort_order = ? WHERE id = ?').bind(idx + 1, id)
+      )
+    );
+  }
   return c.json({ ok: true });
 });
 

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { SiteSettings } from '../../types/api';
+import { sanitizeMascotUrl } from '../../utils/url';
 import { MascotSheepSvg } from '../svg/SheepIllustration';
 
 interface HeaderCardProps {
@@ -43,7 +44,8 @@ const SHOP_STATE_CONFIG: Record<
 export const HeaderCard: React.FC<HeaderCardProps> = ({ settings }) => {
   const [imgError, setImgError] = useState(false);
   const stateBadge = SHOP_STATE_CONFIG[settings.shop_state] ?? SHOP_STATE_CONFIG.open;
-  const hasMascot = Boolean(settings.mascot_url && settings.mascot_url.trim() && !imgError);
+  const safeMascotUrl = sanitizeMascotUrl(settings.mascot_url);
+  const hasMascot = Boolean(safeMascotUrl && !imgError);
   const showQueueSubName =
     settings.queue_name &&
     settings.queue_name.trim() !== '' &&
@@ -166,7 +168,7 @@ export const HeaderCard: React.FC<HeaderCardProps> = ({ settings }) => {
 
               {hasMascot ? (
                 <img
-                  src={settings.mascot_url}
+                  src={safeMascotUrl}
                   alt={`มาสคอตประจำหอดูดาว ${settings.shop_name}`}
                   className="w-full h-full object-cover"
                   onError={() => setImgError(true)}

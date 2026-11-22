@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, ImagePlus, Save, Trash2 } from 'lucide-react';
 import type { SiteSettings } from '../../types/api';
+import { sanitizeMascotUrl } from '../../utils/url';
 import { MascotSheepSvg } from '../svg/SheepIllustration';
 
 interface SiteSettingsFormProps {
@@ -106,9 +107,9 @@ export const SiteSettingsForm: React.FC<SiteSettingsFormProps> = ({
       {/* รูปมาสคอต (R2 Upload + URL Input Fallback) */}
       <div className="p-4 rounded-2xl bg-[#0B1030]/75 border border-[#E6C36A]/30 flex flex-col sm:flex-row items-center gap-4">
         <div className="w-24 h-28 rounded-t-full rounded-b-xl bg-[#131D47] border-2 border-[#E6C36A] overflow-hidden flex items-center justify-center shrink-0">
-          {form.mascot_url ? (
+          {sanitizeMascotUrl(form.mascot_url) ? (
             <img
-              src={form.mascot_url}
+              src={sanitizeMascotUrl(form.mascot_url)}
               alt="ตัวอย่างรูปมาสคอต"
               className="w-full h-full object-cover"
             />

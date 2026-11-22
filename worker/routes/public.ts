@@ -1,7 +1,23 @@
 import { Hono } from 'hono';
 import type { Env, PublicQueueRow, SiteSettingsRow, StatusRow, WorkTypeRow } from '../types';
+import { isValidMascotUrl } from '../schemas';
 
 export const publicRoutes = new Hono<{ Bindings: Env }>();
+
+function sanitizePublicHttpsUrl(value: string | null | undefined, fallback: string): string {
+  if (!value || !value.trim()) return fallback;
+  const trimmed = value.trim();
+  if (/\s/.test(trimmed)) return fallback;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' && parsed.hostname) {
+      return parsed.toString();
+    }
+  } catch {
+    // ignore invalid URL
+  }
+  return fallback;
+}
 
 /**
  * GET /api/public/queue
@@ -123,19 +139,28 @@ publicRoutes.get('/queue', async (c) => {
 
   c.header('Cache-Control', 'public, max-age=5, stale-while-revalidate=10');
 
+  const rawMascotUrl = settingsRes?.mascot_url?.trim() ?? '';
+  const safeMascotUrl = isValidMascotUrl(rawMascotUrl) ? rawMascotUrl : '';
+
   return c.json({
     settings: settingsRes
       ? {
           shop_name: settingsRes.shop_name,
           queue_name: settingsRes.queue_name,
-          mascot_url: settingsRes.mascot_url,
+          mascot_url: safeMascotUrl,
           announcement: settingsRes.announcement,
           shop_state: settingsRes.shop_state,
           next_queue_date: settingsRes.next_queue_date,
           facebook_name: settingsRes.facebook_name,
-          facebook_url: settingsRes.facebook_url,
+          facebook_url: sanitizePublicHttpsUrl(
+            settingsRes.facebook_url,
+            defaultSettings.facebook_url
+          ),
           instagram_name: settingsRes.instagram_name,
-          instagram_url: settingsRes.instagram_url,
+          instagram_url: sanitizePublicHttpsUrl(
+            settingsRes.instagram_url,
+            defaultSettings.instagram_url
+          ),
           date_format: settingsRes.date_format,
           updated_at: settingsRes.updated_at,
         }
