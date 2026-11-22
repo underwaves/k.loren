@@ -136,9 +136,9 @@ export const QueueFilterBar: React.FC<QueueFilterBarProps> = ({
                 <MoonPhaseIcon phase={tab.key} />
                 <span>{tab.label}</span>
                 <span
-                  className="px-1.5 py-0.2 rounded-full text-[11px] font-semibold"
+                  className="status-chip px-1.5 py-0.2 rounded-full text-[11px] font-semibold bg-[#0B1030]/75 border border-transparent"
                   style={{
-                    backgroundColor: 'rgba(11, 16, 48, 0.75)',
+                    ['--chip-color' as string]: tab.accent,
                     color: tab.accent,
                   }}
                 >

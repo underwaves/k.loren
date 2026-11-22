@@ -188,6 +188,17 @@ export const SleepingSheepSvg: React.FC<{ className?: string }> = ({ className =
     className={className}
     aria-hidden="true"
   >
+    <defs>
+      <radialGradient id="sleepingSkyBackdrop" cx="50%" cy="48%" r="55%">
+        <stop offset="0%" stopColor="#657CE2" stopOpacity="0.48" />
+        <stop offset="65%" stopColor="#9B86E8" stopOpacity="0.32" />
+        <stop offset="100%" stopColor="#7FDCE0" stopOpacity="0" />
+      </radialGradient>
+    </defs>
+
+    {/* รัศมีท้องฟ้าพาสเทลด้านหลังตัวแกะเพื่อให้ขนแกะสีขาวและดาวสีทองโดดเด่นทั้งในโหมดกลางคืนและโหมดกลางวัน */}
+    <ellipse cx="90" cy="68" rx="74" ry="52" fill="url(#sleepingSkyBackdrop)" />
+
     {/* วงโคจรดาวด้านหลัง */}
     <ellipse
       cx="90"
@@ -195,29 +206,31 @@ export const SleepingSheepSvg: React.FC<{ className?: string }> = ({ className =
       rx="72"
       ry="24"
       stroke="#E6C36A"
-      strokeWidth="1"
+      strokeWidth="1.2"
       strokeDasharray="4 4"
-      strokeOpacity="0.45"
+      strokeOpacity="0.65"
     />
     {/* พระจันทร์เสี้ยวด้านบน */}
     <path
       d="M126 18 A 16 16 0 1 0 144 38 A 12 12 0 1 1 126 18 Z"
       fill="#F6E3A1"
+      stroke="#E6C36A"
+      strokeWidth="1"
     />
     {/* ดาวรอบๆ */}
     <path d="M42 26 L44 31 L49 33 L44 35 L42 40 L40 35 L35 33 L40 31 Z" fill="#7FDCE0" />
     <path d="M75 16 L76.5 20 L80.5 21.5 L76.5 23 L75 27 L73.5 23 L69.5 21.5 L73.5 20 Z" fill="#B9A6F0" />
 
     {/* ตัวหนังสือ Zzz สีทอง */}
-    <text x="108" y="48" fill="#F6E3A1" fontSize="13" fontWeight="600" fontFamily="Mali, sans-serif">
+    <text x="108" y="48" fill="#E6C36A" fontSize="13" fontWeight="700" fontFamily="Mali, sans-serif">
       z
     </text>
-    <text x="118" y="38" fill="#E6C36A" fontSize="16" fontWeight="600" fontFamily="Mali, sans-serif">
+    <text x="118" y="38" fill="#D9A02E" fontSize="16" fontWeight="700" fontFamily="Mali, sans-serif">
       Z
     </text>
 
     {/* หมอนเมฆสีครามพาสเทล */}
-    <ellipse cx="90" cy="98" rx="54" ry="14" fill="#1B2A5C" stroke="#E6C36A" strokeWidth="1.2" strokeOpacity="0.6" />
+    <ellipse cx="90" cy="98" rx="54" ry="14" fill="#3B4E9E" stroke="#E6C36A" strokeWidth="1.4" strokeOpacity="0.8" />
 
     {/* ตัวแกะนอนขดหลับปุ๋ย */}
     <g transform="translate(42, 46)">
@@ -228,18 +241,18 @@ export const SleepingSheepSvg: React.FC<{ className?: string }> = ({ className =
            C 78 27, 80 42, 70 48
            C 60 54, 24 54, 16 46
            C 10 42, 12 34, 18 32 Z"
-        fill="#F8F5EE"
-        stroke="#E6C36A"
-        strokeWidth="1.6"
+        fill="#FFFDF9"
+        stroke="#E2B24A"
+        strokeWidth="1.8"
       />
       {/* หัวแกะหมอบหลับ */}
-      <ellipse cx="68" cy="38" rx="13" ry="10" fill="#1B2A5C" stroke="#E6C36A" strokeWidth="1.4" />
-      <circle cx="63" cy="29" r="5" fill="#F8F5EE" />
-      <circle cx="69" cy="28" r="5.5" fill="#F8F5EE" />
+      <ellipse cx="68" cy="38" rx="13" ry="10" fill="#253578" stroke="#E2B24A" strokeWidth="1.5" />
+      <circle cx="63" cy="29" r="5" fill="#FFFDF9" />
+      <circle cx="69" cy="28" r="5.5" fill="#FFFDF9" />
       {/* ตาหลับ */}
       <path d="M66 38 Q 70 41 74 38" stroke="#F6E3A1" strokeWidth="1.8" strokeLinecap="round" fill="none" />
       {/* แก้มชมพู */}
-      <circle cx="73" cy="41.5" r="2.3" fill="#F2B5D4" opacity="0.8" />
+      <circle cx="73" cy="41.5" r="2.3" fill="#F2B5D4" opacity="0.85" />
     </g>
   </svg>
 );
