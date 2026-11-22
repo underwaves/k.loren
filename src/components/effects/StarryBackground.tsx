@@ -32,34 +32,32 @@ const DynamicNightStarfield: React.FC<{ active: boolean }> = ({ active }) => {
       return;
     }
 
+    const createStar = (id: number): DynamicGlowStar => {
+      const isSparkle = Math.random() < 0.65; // 65% เป็นดาวประกาย 4 แฉกวิบวับดาราศาสตร์
+      return {
+        id,
+        top: Math.floor(Math.random() * 92) + 4,
+        left: Math.floor(Math.random() * 94) + 3,
+        // ดาวประกาย 4 แฉกขนาด 11-15px | ดาวกลมเป็นจุดประกายเล็กจิ๋ว 1.8-2.6px เท่านั้น (ไม่มีวงกลมดวงใหญ่ลอยเด่น)
+        size: isSparkle ? Math.floor(Math.random() * 5) + 11 : Math.random() * 0.8 + 1.8,
+        color: CELESTIAL_COLORS[Math.floor(Math.random() * CELESTIAL_COLORS.length)],
+        duration: Math.random() * 1.8 + 2.2, // 2.2s - 4.0s
+        isSparkle,
+      };
+    };
+
     // สร้างดาวชุดเริ่มต้น 8 ดวง
-    const initialStars: DynamicGlowStar[] = Array.from({ length: 8 }).map((_, i) => ({
-      id: Date.now() + i,
-      top: Math.floor(Math.random() * 92) + 4,
-      left: Math.floor(Math.random() * 94) + 3,
-      size: Math.random() > 0.3 ? (Math.random() > 0.5 ? 3.5 : 2.5) : 16,
-      color: CELESTIAL_COLORS[Math.floor(Math.random() * CELESTIAL_COLORS.length)],
-      duration: Math.random() * 1.6 + 2.4, // 2.4s - 4.0s
-      isSparkle: Math.random() < 0.28,
-    }));
+    const initialStars: DynamicGlowStar[] = Array.from({ length: 8 }).map((_, i) =>
+      createStar(Date.now() + i)
+    );
     setStars(initialStars);
 
     // ตัวสุ่มเพิ่มดวงดาวใหม่และผลัดเปลี่ยนดวงไปเรื่อยๆ ทุก 550ms
     const interval = setInterval(() => {
       setStars((prev) => {
-        // รักษาจำนวนดวงดาวไม่ให้เกิน 22 ดวงเพื่อความลื่นไหลระดับ 60fps
-        const filtered = prev.length > 20 ? prev.slice(prev.length - 16) : prev;
-
-        const newStar: DynamicGlowStar = {
-          id: Date.now() + Math.random(),
-          top: Math.floor(Math.random() * 94) + 3,
-          left: Math.floor(Math.random() * 94) + 3,
-          size: Math.random() > 0.28 ? Math.floor(Math.random() * 2) + 2.5 : Math.floor(Math.random() * 4) + 14,
-          color: CELESTIAL_COLORS[Math.floor(Math.random() * CELESTIAL_COLORS.length)],
-          duration: Math.random() * 1.8 + 2.2, // 2.2s - 4.0s
-          isSparkle: Math.random() < 0.28,
-        };
-
+        // รักษาจำนวนดวงดาวไม่ให้เกิน 20 ดวงเพื่อความลื่นไหลระดับ 60fps
+        const filtered = prev.length > 18 ? prev.slice(prev.length - 14) : prev;
+        const newStar = createStar(Date.now() + Math.random());
         return [...filtered, newStar];
       });
     }, 550);
@@ -84,7 +82,7 @@ const DynamicNightStarfield: React.FC<{ active: boolean }> = ({ active }) => {
               height: `${star.size}px`,
               animation: `sparkle-random-flare ${star.duration}s ease-in-out forwards`,
               color: star.color,
-              filter: `drop-shadow(0 0 6px ${star.color}) drop-shadow(0 0 12px ${star.color})`,
+              filter: `drop-shadow(0 0 4px ${star.color}) drop-shadow(0 0 8px ${star.color}80)`,
               ['--twinkle-glow' as any]: star.color,
             }}
           >
@@ -104,7 +102,7 @@ const DynamicNightStarfield: React.FC<{ active: boolean }> = ({ active }) => {
               height: `${star.size}px`,
               backgroundColor: star.color,
               animation: `star-random-glow ${star.duration}s ease-in-out forwards`,
-              boxShadow: `0 0 8px ${star.color}, 0 0 18px ${star.color}99`,
+              boxShadow: `0 0 4px ${star.color}`,
               ['--twinkle-glow' as any]: star.color,
             }}
           />

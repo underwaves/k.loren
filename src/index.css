@@ -354,16 +354,16 @@ html.theme-day nav[aria-label="แถบเมนูหอดูดาวติ�
   }
   20% {
     opacity: 0.85;
-    transform: scale(1.1);
+    transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.45);
-    filter: drop-shadow(0 0 8px var(--twinkle-glow, rgba(246, 227, 161, 0.95)));
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 4px var(--twinkle-glow, rgba(246, 227, 161, 0.8)));
   }
   80% {
     opacity: 0.6;
-    transform: scale(1.05);
+    transform: scale(0.95);
   }
   100% {
     opacity: 0;
