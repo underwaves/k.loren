@@ -27,21 +27,22 @@
     transition: background-color 0.35s ease, color 0.35s ease;
   }
 
+  /* โหมดพาสเทลตามบรีฟ: น้ำเงินพาสเทล-ทองครีมสว่าง / เขียวมินต์พาสเทล-ม่วงลาเวนเดอร์พาสเทล */
   html.theme-day {
-    --bg-night-deep: #E5EDFF;
-    --bg-night-mid: #F0ECFF;
-    --bg-night-soft: #DCE6FF;
-    --gold-primary: #C49227;
-    --gold-highlight: #9E6F0C;
-    --gold-muted: rgba(196, 146, 39, 0.32);
-    --pastel-mint: #2D8A73;
-    --pastel-lavender: #6A4BC4;
-    --pastel-turquoise: #257C8E;
-    --text-cream: #1E2B5E;
-    --text-soft: #374785;
-    --text-muted: #5F6F9E;
-    background-color: #E5EDFF;
-    color: #1E2B5E;
+    --bg-night-deep: #344894;
+    --bg-night-mid: #475BB0;
+    --bg-night-soft: #5A54AD;
+    --gold-primary: #FFE494;
+    --gold-highlight: #FFF4C8;
+    --gold-muted: rgba(255, 232, 158, 0.45);
+    --pastel-mint: #9AF5D8;
+    --pastel-lavender: #DFCEFF;
+    --pastel-turquoise: #A6F0FF;
+    --text-cream: #FFFFFF;
+    --text-soft: #EEF2FF;
+    --text-muted: #CBD6FF;
+    background-color: #344894;
+    color: #FFFFFF;
   }
 
   h1, h2, h3, h4, .font-heading {
@@ -81,29 +82,36 @@
   box-shadow: 0 8px 24px -6px rgba(5, 8, 26, 0.65);
 }
 
-/* Pastel Daydream Mode Card Overrides (น้ำเงินพาสเทล-ทอง-เขียวมินต์-ม่วงลาเวนเดอร์) */
+/* Dreamy Pastel Mode Card Overrides (น้ำเงินครามพาสเทล + ม่วงลาเวนเดอร์ + เขียวมินต์ + ขอบทองครีมสว่าง) */
 html.theme-day .mystic-card {
   background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(240, 236, 255, 0.86) 55%,
-    rgba(229, 244, 255, 0.88) 100%
+    140deg,
+    rgba(74, 96, 184, 0.68) 0%,
+    rgba(104, 88, 184, 0.62) 52%,
+    rgba(64, 114, 178, 0.68) 100%
   );
-  border: 1.5px solid rgba(212, 166, 66, 0.52);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255, 234, 166, 0.62);
   box-shadow:
-    0 12px 28px -8px rgba(55, 75, 145, 0.15),
-    0 0 20px -4px rgba(185, 166, 240, 0.25),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+    0 14px 34px -8px rgba(28, 38, 96, 0.45),
+    0 0 28px -4px rgba(216, 194, 255, 0.28),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.42);
 }
 
 html.theme-day .mystic-card-subtle {
   background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.82) 0%,
-    rgba(243, 240, 255, 0.8) 100%
+    140deg,
+    rgba(68, 88, 174, 0.58) 0%,
+    rgba(94, 80, 172, 0.54) 55%,
+    rgba(58, 104, 168, 0.58) 100%
   );
-  border: 1px solid rgba(212, 166, 66, 0.42);
-  box-shadow: 0 8px 20px -6px rgba(55, 75, 145, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 234, 166, 0.48);
+  box-shadow:
+    0 10px 26px -6px rgba(28, 38, 96, 0.38),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.32);
 }
 
 .gold-glow-text {
@@ -111,18 +119,20 @@ html.theme-day .mystic-card-subtle {
 }
 
 html.theme-day .gold-glow-text {
-  text-shadow: 0 1px 10px rgba(230, 195, 106, 0.35);
+  text-shadow:
+    0 2px 14px rgba(255, 232, 158, 0.55),
+    0 0 24px rgba(216, 194, 255, 0.35);
 }
 
 .turquoise-glow {
   box-shadow: 0 0 25px rgba(127, 220, 224, 0.32);
 }
 
-/* Day Mode Color Remapping for Utility Classes (น้ำเงิน-ทอง / เขียว-ม่วง พาสเทล) */
+/* Dreamy Pastel Mode Surface & Accent Remapping (ไม่มีสีน้ำตาลหม่นหรือพื้นขาวจืด) */
 html.theme-day body,
 html.theme-day .bg-\[\#0B1030\] {
-  background-color: #E8EFFF !important;
-  color: #1E2B5E;
+  background-color: #344894 !important;
+  color: #FFFFFF;
 }
 
 html.theme-day .bg-\[\#0B1030\]\/90,
@@ -134,7 +144,8 @@ html.theme-day .bg-\[\#0B1030\]\/65,
 html.theme-day .bg-\[\#0B1030\]\/60,
 html.theme-day .bg-\[\#0B1030\]\/55,
 html.theme-day .bg-\[\#0B1030\]\/50 {
-  background-color: rgba(236, 242, 255, 0.88) !important;
+  background-color: rgba(42, 56, 122, 0.52) !important;
+  border-color: rgba(255, 234, 166, 0.42) !important;
 }
 
 html.theme-day .bg-\[\#131D47\],
@@ -142,77 +153,79 @@ html.theme-day .bg-\[\#131D47\]\/95,
 html.theme-day .bg-\[\#131D47\]\/90,
 html.theme-day .bg-\[\#131D47\]\/85,
 html.theme-day .bg-\[\#131D47\]\/80 {
-  background-color: rgba(244, 240, 255, 0.94) !important;
+  background-color: rgba(62, 78, 158, 0.72) !important;
 }
 
 html.theme-day .bg-\[\#1B2A5C\],
 html.theme-day .bg-\[\#1B2A5C\]\/90,
 html.theme-day .bg-\[\#1B2A5C\]\/80 {
-  background-color: #DCE6FF !important;
+  background-color: rgba(84, 102, 188, 0.78) !important;
 }
 
 html.theme-day .bg-\[\#080C26\]\/95,
 html.theme-day .bg-\[\#0E1538\]\/95 {
-  background-color: rgba(246, 243, 255, 0.94) !important;
-  box-shadow: 0 -6px 24px rgba(55, 75, 145, 0.14) !important;
+  background-color: rgba(46, 58, 126, 0.88) !important;
+  border-top-color: rgba(255, 234, 166, 0.55) !important;
+  box-shadow: 0 -8px 28px rgba(24, 32, 82, 0.45) !important;
 }
 
 html.theme-day .text-\[\#F8F5EE\] {
-  color: #1E2B5E !important;
+  color: #FFFFFF !important;
 }
 
 html.theme-day .text-\[\#D3DCF2\] {
-  color: #364782 !important;
+  color: #F0F4FF !important;
 }
 
 html.theme-day .text-\[\#9AA8CC\] {
-  color: #5C6D9E !important;
+  color: #D2DCFF !important;
 }
 
 html.theme-day .text-\[\#F6E3A1\] {
-  color: #9A6B10 !important;
+  color: #FFF3C2 !important;
 }
 
 html.theme-day .text-\[\#E6C36A\] {
-  color: #B3811D !important;
+  color: #FFE494 !important;
 }
 
 html.theme-day .text-\[\#7FDCE0\],
 html.theme-day .text-\[\#7FDCE0\]\/90 {
-  color: #26788A !important;
+  color: #A8F5FF !important;
 }
 
 html.theme-day .text-\[\#8FD3C0\] {
-  color: #1F7A63 !important;
+  color: #A0F8DC !important;
 }
 
 html.theme-day .text-\[\#B9A6F0\] {
-  color: #6546C0 !important;
+  color: #E5D4FF !important;
 }
 
 html.theme-day .text-\[\#F4A2A2\] {
-  color: #C2414B !important;
+  color: #FFC4CE !important;
 }
 
-/* Keep active gradient buttons & gold medallions rich and readable in Day Mode */
+/* Active filter chips & medallions in Pastel Mode */
 html.theme-day .from-\[\#1B2A5C\].to-\[\#243875\] {
-  background-image: linear-gradient(to right, #DCE7FF, #E9E0FF) !important;
-  color: #1E2B5E !important;
-  border-color: #D4A642 !important;
+  background-image: linear-gradient(135deg, rgba(112, 134, 224, 0.85), rgba(148, 118, 224, 0.85)) !important;
+  color: #FFF6CC !important;
+  border-color: #FFE89E !important;
+  box-shadow: 0 0 18px rgba(255, 232, 158, 0.38) !important;
 }
 
 html.theme-day .from-\[\#1B2A5C\].to-\[\#0B1030\] {
-  background-image: linear-gradient(to bottom, #FFFDF7, #EDE6FF) !important;
+  background-image: linear-gradient(to bottom, #4C62BA, #2F408A) !important;
 }
 
 html.theme-day .status-chip {
-  color: color-mix(in srgb, var(--chip-color, #6A4BC4) 52%, #16204D) !important;
-  background-color: color-mix(in srgb, var(--chip-color, #B9A6F0) 32%, #FFFFFF) !important;
-  border-color: color-mix(in srgb, var(--chip-color, #B9A6F0) 68%, #9C7A2E) !important;
+  color: color-mix(in srgb, var(--chip-color, #E5D4FF) 75%, #FFFFFF) !important;
+  background-color: color-mix(in srgb, var(--chip-color, #B9A6F0) 32%, rgba(36, 48, 108, 0.72)) !important;
+  border-color: color-mix(in srgb, var(--chip-color, #B9A6F0) 80%, #FFF3C2) !important;
 }
 
 html.theme-day .mascot-arch-inner {
-  background: linear-gradient(180deg, #16235A 0%, #23357D 100%) !important;
+  background: linear-gradient(180deg, #27387D 0%, #3F4E9E 55%, #4F489C 100%) !important;
 }
 
 /* Shimmer animation for active progress bars */
