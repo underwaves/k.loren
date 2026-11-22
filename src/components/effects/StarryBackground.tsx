@@ -5,6 +5,72 @@ interface StarryBackgroundProps {
   themeMode?: 'night' | 'day';
 }
 
+interface TwinkleStar {
+  id: number;
+  top: number;
+  left: number;
+  size: number;
+  color: string;
+  duration: number;
+  delay: number;
+  isSparkle?: boolean;
+}
+
+// ชุดดวงดาวสุ่มวิบวับโหมดกลางคืน (ตำแหน่ง, จังหวะกระพริบ, และสีสไตล์ดาราศาสตร์ที่สุ่มกระพริบไม่พร้อมกัน)
+const NIGHT_TWINKLE_STARS: TwinkleStar[] = [
+  // ดาวประกาย 4 แฉก (Celestial Cross Sparkles)
+  { id: 1, top: 8, left: 12, size: 16, color: '#F6E3A1', duration: 3.2, delay: 0.2, isSparkle: true },
+  { id: 2, top: 14, left: 84, size: 18, color: '#FFE494', duration: 4.1, delay: 1.5, isSparkle: true },
+  { id: 3, top: 22, left: 32, size: 14, color: '#7FDCE0', duration: 2.8, delay: 0.8, isSparkle: true },
+  { id: 4, top: 28, left: 92, size: 15, color: '#F6E3A1', duration: 3.6, delay: 2.1, isSparkle: true },
+  { id: 5, top: 38, left: 8, size: 16, color: '#B9A6F0', duration: 4.4, delay: 0.5, isSparkle: true },
+  { id: 6, top: 46, left: 78, size: 17, color: '#F6E3A1', duration: 3.4, delay: 1.8, isSparkle: true },
+  { id: 7, top: 58, left: 18, size: 15, color: '#7FDCE0', duration: 2.9, delay: 2.7, isSparkle: true },
+  { id: 8, top: 64, left: 88, size: 16, color: '#FFE494', duration: 3.8, delay: 0.9, isSparkle: true },
+  { id: 9, top: 74, left: 26, size: 14, color: '#F6E3A1', duration: 4.2, delay: 1.2, isSparkle: true },
+  { id: 10, top: 82, left: 72, size: 16, color: '#B9A6F0', duration: 3.1, delay: 2.4, isSparkle: true },
+  { id: 11, top: 88, left: 14, size: 15, color: '#FFE494', duration: 4.0, delay: 0.4, isSparkle: true },
+  { id: 12, top: 94, left: 82, size: 14, color: '#7FDCE0', duration: 3.5, delay: 1.9, isSparkle: true },
+
+  // ดวงดาวกลมวิบวับประกายทอง, ฟ้าเทอร์ควอยซ์, ม่วงลาเวนเดอร์ และขาวนวล
+  { id: 13, top: 5, left: 28, size: 3, color: '#F6E3A1', duration: 2.4, delay: 0.3 },
+  { id: 14, top: 9, left: 62, size: 2.5, color: '#FFFFFF', duration: 3.5, delay: 1.1 },
+  { id: 15, top: 12, left: 45, size: 3.5, color: '#FFE494', duration: 2.2, delay: 1.7 },
+  { id: 16, top: 16, left: 22, size: 2, color: '#7FDCE0', duration: 4.2, delay: 0.6 },
+  { id: 17, top: 18, left: 75, size: 3, color: '#B9A6F0', duration: 2.7, delay: 2.3 },
+  { id: 18, top: 24, left: 6, size: 2.5, color: '#F6E3A1', duration: 3.8, delay: 0.1 },
+  { id: 19, top: 26, left: 55, size: 3, color: '#FFFFFF', duration: 2.9, delay: 1.4 },
+  { id: 20, top: 31, left: 40, size: 2, color: '#FFE494', duration: 4.5, delay: 2.0 },
+  { id: 21, top: 34, left: 86, size: 3.5, color: '#7FDCE0', duration: 2.6, delay: 0.7 },
+  { id: 22, top: 37, left: 20, size: 2.5, color: '#F6E3A1', duration: 3.3, delay: 1.6 },
+  { id: 23, top: 42, left: 68, size: 3, color: '#B9A6F0', duration: 4.0, delay: 2.8 },
+  { id: 24, top: 44, left: 96, size: 2, color: '#FFFFFF', duration: 2.5, delay: 0.9 },
+  { id: 25, top: 48, left: 14, size: 3.5, color: '#FFE494', duration: 3.7, delay: 1.3 },
+  { id: 26, top: 51, left: 48, size: 2.5, color: '#7FDCE0', duration: 2.8, delay: 2.5 },
+  { id: 27, top: 54, left: 82, size: 3, color: '#F6E3A1', duration: 4.3, delay: 0.4 },
+  { id: 28, top: 57, left: 36, size: 2, color: '#FFFFFF', duration: 3.1, delay: 1.8 },
+  { id: 29, top: 61, left: 62, size: 3.5, color: '#FFE494', duration: 2.4, delay: 0.8 },
+  { id: 30, top: 66, left: 4, size: 2.5, color: '#B9A6F0', duration: 3.9, delay: 2.2 },
+  { id: 31, top: 68, left: 74, size: 3, color: '#7FDCE0', duration: 2.7, delay: 1.0 },
+  { id: 32, top: 71, left: 44, size: 2, color: '#F6E3A1', duration: 4.6, delay: 0.5 },
+  { id: 33, top: 76, left: 90, size: 3.5, color: '#FFFFFF', duration: 3.0, delay: 1.7 },
+  { id: 34, top: 78, left: 12, size: 2.5, color: '#FFE494', duration: 2.3, delay: 2.6 },
+  { id: 35, top: 81, left: 58, size: 3, color: '#7FDCE0', duration: 4.1, delay: 0.2 },
+  { id: 36, top: 84, left: 32, size: 2, color: '#B9A6F0', duration: 3.4, delay: 1.5 },
+  { id: 37, top: 86, left: 80, size: 3.5, color: '#F6E3A1', duration: 2.9, delay: 2.0 },
+  { id: 38, top: 90, left: 48, size: 2.5, color: '#FFFFFF', duration: 4.4, delay: 0.7 },
+  { id: 39, top: 92, left: 24, size: 3, color: '#FFE494', duration: 2.6, delay: 1.4 },
+  { id: 40, top: 96, left: 66, size: 2, color: '#7FDCE0', duration: 3.6, delay: 2.3 },
+  { id: 41, top: 15, left: 5, size: 2.5, color: '#FFE494', duration: 3.3, delay: 0.9 },
+  { id: 42, top: 29, left: 66, size: 3, color: '#B9A6F0', duration: 2.7, delay: 1.9 },
+  { id: 43, top: 47, left: 38, size: 2, color: '#F6E3A1', duration: 4.2, delay: 0.3 },
+  { id: 44, top: 63, left: 95, size: 3, color: '#7FDCE0', duration: 3.1, delay: 2.4 },
+  { id: 45, top: 73, left: 52, size: 2.5, color: '#FFFFFF', duration: 2.8, delay: 1.1 },
+  { id: 46, top: 85, left: 2, size: 3, color: '#FFE494', duration: 3.7, delay: 0.6 },
+  { id: 47, top: 3, left: 88, size: 2, color: '#F6E3A1', duration: 4.5, delay: 2.2 },
+  { id: 48, top: 35, left: 50, size: 3, color: '#7FDCE0', duration: 2.5, delay: 1.3 },
+];
+
 /**
  * พื้นหลังท้องฟ้าหอดูดาว รองรับ 2 โหมด:
  * 1. โหมดกลางคืน (Night Mode): น้ำเงินกลางคืนเข้ม (#0B1030 -> #1B2A5C) + ดาวสีทอง
@@ -96,6 +162,52 @@ export const StarryBackground: React.FC<StarryBackgroundProps> = ({
       >
         <StarChartSvg />
       </div>
+
+      {/* ดวงดาวสุ่มวิบวับโหมดกลางคืน (Randomized Twinkling Stars in Night Mode) */}
+      {!isDay && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+          {NIGHT_TWINKLE_STARS.map((star) =>
+            star.isSparkle ? (
+              <svg
+                key={star.id}
+                viewBox="0 0 24 24"
+                className="absolute pointer-events-none select-none"
+                style={{
+                  top: `${star.top}%`,
+                  left: `${star.left}%`,
+                  width: `${star.size}px`,
+                  height: `${star.size}px`,
+                  animation: `star-flare ${star.duration}s ease-in-out infinite`,
+                  animationDelay: `${star.delay}s`,
+                  color: star.color,
+                  ['--twinkle-glow' as any]: star.color,
+                }}
+              >
+                <path
+                  d="M12 0 L14 9 L23 12 L14 15 L12 24 L10 15 L1 12 L10 9 Z"
+                  fill="currentColor"
+                />
+              </svg>
+            ) : (
+              <div
+                key={star.id}
+                className="absolute rounded-full pointer-events-none"
+                style={{
+                  top: `${star.top}%`,
+                  left: `${star.left}%`,
+                  width: `${star.size}px`,
+                  height: `${star.size}px`,
+                  backgroundColor: star.color,
+                  animation: `star-twinkle ${star.duration}s ease-in-out infinite`,
+                  animationDelay: `${star.delay}s`,
+                  boxShadow: `0 0 4px ${star.color}`,
+                  ['--twinkle-glow' as any]: star.color,
+                }}
+              />
+            )
+          )}
+        </div>
+      )}
 
       {/* ลวดลายปักดาวทองและจุดดาวพาสเทล */}
       <svg

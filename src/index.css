@@ -278,6 +278,31 @@ html.theme-day .mascot-arch-inner span {
   }
 }
 
+/* แอนิเมชันดาวสุ่มวิบวับในโหมดกลางคืน (Randomized Celestial Star Twinkle) */
+@keyframes star-twinkle {
+  0%, 100% {
+    opacity: 0.18;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.4);
+    filter: drop-shadow(0 0 6px var(--twinkle-glow, rgba(246, 227, 161, 0.95)));
+  }
+}
+
+@keyframes star-flare {
+  0%, 100% {
+    opacity: 0.12;
+    transform: scale(0.55) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35) rotate(45deg);
+    filter: drop-shadow(0 0 9px var(--twinkle-glow, rgba(246, 227, 161, 1)));
+  }
+}
+
 .animate-shimmer {
   background-size: 200% 100%;
   animation: starlight-shimmer 3.2s linear infinite;
