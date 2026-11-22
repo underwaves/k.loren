@@ -80,6 +80,7 @@ export const StatsSection: React.FC<StatsSectionProps> = ({ settings, stats }) =
               fillOpacity="0.82"
               stroke="var(--gold-muted)"
               strokeWidth="8"
+              className="astrolabe-center-circle transition-colors duration-500"
             />
 
             {/* วงแหวนรอบนอกเติมสีทองตามความคืบหน้ารวม */}

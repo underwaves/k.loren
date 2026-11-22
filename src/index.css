@@ -85,26 +85,31 @@
   box-shadow: 0 8px 24px -6px rgba(5, 8, 26, 0.65);
 }
 
-/* Light Pastel Day Mode Cards (กระจกฝ้าสีขาวนวลละมุน ฟุ้งๆ นวลๆ สม่ำเสมอทั่วทั้งหน้า) */
+/* =========================================================================
+   Light Pastel Day Mode (โหมดกลางวันใหม่: Dreamy Pastel Cloud Atelier)
+   ดีไซน์ใหม่หมดจดสำหรับกลางวัน: นวลละมุน สะอาดตา สบายตา ไม่มืด ไม่กระด้าง
+   ========================================================================= */
+
+/* การ์ดกระจกฝ้าสีขาวนวลประกายมุก (Pearl Frosted Glass) */
 html.theme-day .mystic-card {
-  background: rgba(255, 255, 255, 0.86) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1.5px solid rgba(220, 210, 244, 0.7) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1.5px solid rgba(224, 214, 248, 0.85) !important;
   box-shadow:
-    0 10px 30px -6px rgba(98, 108, 168, 0.1),
-    0 0 24px -2px rgba(215, 202, 255, 0.22),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
+    0 12px 36px -6px rgba(98, 108, 168, 0.1),
+    0 0 24px -2px rgba(220, 205, 255, 0.28),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 1) !important;
 }
 
 html.theme-day .mystic-card-subtle {
-  background: rgba(255, 255, 255, 0.82) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(220, 210, 244, 0.6) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(224, 214, 248, 0.75) !important;
   box-shadow:
-    0 6px 20px -4px rgba(98, 108, 168, 0.08),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+    0 8px 24px -4px rgba(98, 108, 168, 0.08),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95) !important;
 }
 
 .gold-glow-text {
@@ -119,16 +124,14 @@ html.theme-day .gold-glow-text {
   box-shadow: 0 0 25px rgba(127, 220, 224, 0.32);
 }
 
-/* Dreamy Soft Pastel Day Mode Remapping:
-   - พื้นหลังหลักนวลเนียนสม่ำเสมอ (#EBF1FA)
-   - คอนเทนเนอร์และการ์ดทุกจุดใช้สีขาวนวล Frosted Glass กลมกลืนกัน ไม่กระโดด
-   - ตัวอักษรสีน้ำเงินครามพาสเทล (#283B76) สบายตาและคมชัด */
+/* พื้นหลังหลักและตัวอักษรในโหมดกลางวัน */
 html.theme-day body,
 html.theme-day .bg-\[\#0B1030\] {
-  background-color: #EBF1FA !important;
-  color: #25367A;
+  background-color: #F0F4FC !important;
+  color: #243675;
 }
 
+/* คอนเทนเนอร์และกล่องภายในใช้สีขาวนวลกลมกลืน */
 html.theme-day .bg-\[\#0B1030\]\/90,
 html.theme-day .bg-\[\#0B1030\]\/85,
 html.theme-day .bg-\[\#0B1030\]\/80,
@@ -138,8 +141,8 @@ html.theme-day .bg-\[\#0B1030\]\/65,
 html.theme-day .bg-\[\#0B1030\]\/60,
 html.theme-day .bg-\[\#0B1030\]\/55,
 html.theme-day .bg-\[\#0B1030\]\/50 {
-  background-color: rgba(246, 248, 255, 0.85) !important;
-  border-color: rgba(216, 206, 242, 0.6) !important;
+  background-color: rgba(246, 248, 255, 0.9) !important;
+  border-color: rgba(218, 208, 245, 0.7) !important;
 }
 
 html.theme-day .bg-\[\#131D47\],
@@ -147,27 +150,21 @@ html.theme-day .bg-\[\#131D47\]\/95,
 html.theme-day .bg-\[\#131D47\]\/90,
 html.theme-day .bg-\[\#131D47\]\/85,
 html.theme-day .bg-\[\#131D47\]\/80 {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-  border-color: rgba(222, 212, 245, 0.65) !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(224, 214, 248, 0.75) !important;
 }
 
 html.theme-day .bg-\[\#1B2A5C\],
 html.theme-day .bg-\[\#1B2A5C\]\/90,
 html.theme-day .bg-\[\#1B2A5C\]\/80 {
-  background-color: rgba(238, 243, 255, 0.9) !important;
-  border-color: rgba(206, 194, 240, 0.65) !important;
+  background-color: rgba(240, 245, 255, 0.92) !important;
+  border-color: rgba(212, 200, 244, 0.7) !important;
   color: #2D3E78 !important;
 }
 
-html.theme-day .bg-\[\#080C26\]\/95,
-html.theme-day .bg-\[\#0E1538\]\/95 {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  border-top-color: rgba(220, 210, 242, 0.65) !important;
-  box-shadow: 0 -6px 20px rgba(98, 108, 168, 0.08) !important;
-}
-
+/* สีตัวอักษรทั้งหมดในโหมดกลางวัน: สบายตา คมชัด เป็นสีน้ำเงินครามพาสเทล */
 html.theme-day .text-\[\#F8F5EE\] {
-  color: #25367A !important;
+  color: #22346E !important;
 }
 
 html.theme-day .text-\[\#D3DCF2\] {
@@ -178,9 +175,9 @@ html.theme-day .text-\[\#9AA8CC\] {
   color: #6C7EB6 !important;
 }
 
-/* หัวข้อและตัวเลขเด่นในโหมดกลางวัน ใช้สีน้ำเงินครามพาสเทล (#35499E) สดใส ไม่ใช้สีน้ำตาล */
+/* หัวข้อและตัวเลขเด่นในโหมดกลางวัน ใช้สีน้ำเงินครามพาสเทล (#243675) สดใส ชัดเจน */
 html.theme-day .text-\[\#F6E3A1\] {
-  color: #35499E !important;
+  color: #243675 !important;
 }
 
 html.theme-day .text-\[\#E6C36A\] {
@@ -189,15 +186,15 @@ html.theme-day .text-\[\#E6C36A\] {
 
 html.theme-day .text-\[\#7FDCE0\],
 html.theme-day .text-\[\#7FDCE0\]\/90 {
-  color: #23858A !important;
+  color: #1F7C82 !important;
 }
 
 html.theme-day .text-\[\#8FD3C0\] {
-  color: #208764 !important;
+  color: #1A825E !important;
 }
 
 html.theme-day .text-\[\#B9A6F0\] {
-  color: #6D48C4 !important;
+  color: #6842BD !important;
 }
 
 html.theme-day .text-\[\#F4A2A2\] {
@@ -206,37 +203,83 @@ html.theme-day .text-\[\#F4A2A2\] {
 
 /* ปุ่มสีทอง/แท็บหลักในโหมดกลางวัน ใช้สีทองครีมนุ่มละมุน ไม่ตัดกับพื้นหลังจนแสบตา */
 html.theme-day .from-\[\#E6C36A\].to-\[\#F6E3A1\] {
-  background-image: linear-gradient(135deg, #FFE89E 0%, #FFD680 100%) !important;
-  color: #28376E !important;
-  box-shadow: 0 4px 16px rgba(240, 196, 92, 0.3) !important;
+  background-image: linear-gradient(135deg, #FFE89E 0%, #FFD272 100%) !important;
+  color: #22326E !important;
+  box-shadow: 0 4px 18px rgba(240, 196, 92, 0.35) !important;
 }
 
-/* ชิปที่เลือกและเหรียญทองเลขคิวในโหมดกลางวันพาสเทล */
+/* ชิปที่เลือกในโหมดกลางวันพาสเทล */
 html.theme-day .from-\[\#1B2A5C\].to-\[\#243875\] {
-  background-image: linear-gradient(135deg, #E6EFFF 0%, #F1E9FF 55%, #FFF2CC 100%) !important;
-  color: #283C88 !important;
-  border-color: #ECC066 !important;
-  box-shadow: 0 4px 14px rgba(185, 166, 240, 0.28) !important;
+  background-image: linear-gradient(135deg, #ECE2FF 0%, #FFF2CC 100%) !important;
+  color: #243675 !important;
+  border-color: #E2B44E !important;
+  box-shadow: 0 4px 16px rgba(190, 170, 240, 0.35) !important;
+}
+
+/* เหรียญทองเลขคิวในโหมดกลางวัน */
+html.theme-day .from-\[\#FFF3C4\].via-\[\#E6C36A\].to-\[\#8C6820\] {
+  background-image: linear-gradient(135deg, #FFF9DF 0%, #FFE08A 50%, #D8BEFF 100%) !important;
+  box-shadow: 0 4px 16px rgba(228, 182, 82, 0.35) !important;
 }
 
 html.theme-day .from-\[\#1B2A5C\].to-\[\#0B1030\] {
-  background-image: linear-gradient(145deg, #FFFDF8 0%, #FFF4CC 55%, #F0E8FF 100%) !important;
+  background-image: linear-gradient(145deg, #FFFFFF 0%, #FFF8E2 52%, #F3ECFF 100%) !important;
+  border-color: rgba(226, 178, 74, 0.65) !important;
 }
 
 html.theme-day .status-chip {
-  color: color-mix(in srgb, var(--chip-color, #6D48C4) 55%, #1E2E6E) !important;
-  background-color: color-mix(in srgb, var(--chip-color, #B9A6F0) 24%, #FFFFFF) !important;
+  color: color-mix(in srgb, var(--chip-color, #6842BD) 55%, #1E2E6E) !important;
+  background-color: color-mix(in srgb, var(--chip-color, #B9A6F0) 22%, #FFFFFF) !important;
   border-color: color-mix(in srgb, var(--chip-color, #B9A6F0) 65%, #C8B5F8) !important;
 }
 
-/* ซุ้มโค้งมาสคอตในโหมดกลางวัน: ใช้สีฟ้าครามพาสเทลไล่ม่วงลาเวนเดอร์อ่อน เพื่อให้น้องแกะสีขาวและดาวสีทองโดดเด่น */
+/* ซุ้มโค้งมาสคอตในโหมดกลางวัน: ซุ้มทองสว่างประกายมุก + ท้องฟ้ารุ่งอรุณด้านใน */
+html.theme-day .mascot-arch-outer {
+  background: linear-gradient(145deg, #FFF8DB 0%, #FFD680 48%, #E4CEFF 100%) !important;
+  box-shadow:
+    0 12px 36px rgba(226, 178, 74, 0.35),
+    0 0 24px rgba(210, 185, 255, 0.45) !important;
+}
+
 html.theme-day .mascot-arch-inner {
-  background: linear-gradient(180deg, #6882E6 0%, #8E7FE8 58%, #80C8DC 100%) !important;
+  background: linear-gradient(180deg, #A8CEFF 0%, #CEBDFF 50%, #FFF3DB 100%) !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
 }
 
 html.theme-day .mascot-arch-inner span {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  color: #35499E !important;
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  color: #243572 !important;
+  border-color: rgba(226, 178, 74, 0.6) !important;
+  box-shadow: 0 4px 12px rgba(98, 88, 160, 0.12) !important;
+}
+
+/* หน้าปัดเครื่องมือสถิติ (Astrolabe Dial) ในโหมดกลางวัน: หน้าปัดสีขาวประกายมุก + ตัวเลขเด่นชัด */
+html.theme-day .astrolabe-center-circle {
+  fill: #FFFFFF !important;
+  fill-opacity: 0.98 !important;
+  stroke: rgba(228, 182, 82, 0.5) !important;
+}
+
+/* หลอดสถานะความคืบหน้า (Progress Bar Track) ในโหมดกลางวัน */
+html.theme-day [role="progressbar"] {
+  background-color: rgba(238, 243, 255, 0.92) !important;
+  border-color: rgba(216, 206, 242, 0.85) !important;
+  box-shadow: inset 0 2px 4px rgba(120, 110, 170, 0.08) !important;
+}
+
+/* แถบเมนูล่าง (Bottom Floating Nav) ในโหมดกลางวัน */
+html.theme-day nav[aria-label="แถบเมนูหอดูดาวติดขอบล่าง"] {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-top-color: rgba(222, 212, 245, 0.85) !important;
+  box-shadow: 0 -8px 28px rgba(98, 108, 168, 0.1) !important;
+}
+
+html.theme-day nav[aria-label="แถบเมนูหอดูดาวติดขอบล่าง"] button {
+  color: #4C5D9C !important;
+}
+
+html.theme-day nav[aria-label="แถบเมนูหอดูดาวติดขอบล่าง"] button:hover {
+  color: #22346E !important;
 }
 
 /* Shimmer animation for active progress bars */

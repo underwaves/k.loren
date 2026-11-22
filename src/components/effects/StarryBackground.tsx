@@ -154,10 +154,10 @@ export const StarryBackground: React.FC<StarryBackgroundProps> = ({
         )}
       </div>
 
-      {/* แผนที่ดาว (Star Chart) หมุนช้าๆ ตรงกลาง */}
+      {/* แผนที่ดาว (Star Chart) หมุนช้าๆ ตรงกลาง (แสดงเฉพาะโหมดกลางคืน ไม่ให้มีเส้นดวงดาวสีเข้มกวนความนวลในโหมดกลางวัน) */}
       <div
-        className={`absolute top-6 left-1/2 -translate-x-1/2 w-[640px] h-[640px] md:w-[820px] md:h-[820px] animate-slow-spin ${
-          isDay ? 'opacity-55' : 'opacity-35'
+        className={`absolute top-6 left-1/2 -translate-x-1/2 w-[640px] h-[640px] md:w-[820px] md:h-[820px] animate-slow-spin transition-opacity duration-500 ${
+          isDay ? 'opacity-0' : 'opacity-35'
         }`}
       >
         <StarChartSvg />
@@ -211,7 +211,7 @@ export const StarryBackground: React.FC<StarryBackgroundProps> = ({
 
       {/* ลวดลายปักดาวทองและจุดดาวพาสเทล */}
       <svg
-        className={`absolute inset-0 w-full h-full ${isDay ? 'opacity-85' : 'opacity-55'}`}
+        className={`absolute inset-0 w-full h-full transition-opacity duration-500 ${isDay ? 'opacity-25' : 'opacity-55'}`}
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>

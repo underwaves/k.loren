@@ -138,7 +138,7 @@ export const HeaderCard: React.FC<HeaderCardProps> = ({ settings }) => {
         {/* ซุ้มโค้งโบราณขนาดใหญ่ตรงกลางสำหรับรูปมาสคอต (ใช้รัศมี 80px แทน 9999px เพื่อไม่ให้ CSS ลดทอนความโค้งมุมล่าง 20px) */}
         <div className="absolute inset-0 flex items-center justify-center">
           <div
-            className="relative w-34 h-42 sm:w-38 sm:h-46 lg:w-34 lg:h-42 p-1.5 bg-gradient-to-b from-[#F6E3A1] via-[#E6C36A] to-[#8C6A24] shadow-[0_0_36px_rgba(230,195,106,0.38)]"
+            className="mascot-arch-outer relative w-34 h-42 sm:w-38 sm:h-46 lg:w-34 lg:h-42 p-1.5 bg-gradient-to-b from-[#F6E3A1] via-[#E6C36A] to-[#8C6A24] shadow-[0_0_36px_rgba(230,195,106,0.38)]"
             style={{ borderRadius: '80px 80px 22px 22px' }}
           >
             {/* ซุ้มโค้งชั้นใน */}
