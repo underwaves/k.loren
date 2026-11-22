@@ -346,6 +346,55 @@ html.theme-day nav[aria-label="แถบเมนูหอดูดาวติ�
   }
 }
 
+/* แอนิเมชันดาวสุ่มเรืองแสงเปลี่ยนดวงไปเรื่อยๆ (Dynamic Shifting Night Stars) */
+@keyframes star-random-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  20% {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.45);
+    filter: drop-shadow(0 0 8px var(--twinkle-glow, rgba(246, 227, 161, 0.95)));
+  }
+  80% {
+    opacity: 0.6;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes sparkle-random-flare {
+  0% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  25% {
+    opacity: 0.9;
+    transform: scale(1.15) rotate(20deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.5) rotate(45deg);
+    filter: drop-shadow(0 0 12px var(--twinkle-glow, rgba(246, 227, 161, 1)));
+  }
+  75% {
+    opacity: 0.6;
+    transform: scale(0.95) rotate(65deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(90deg);
+  }
+}
+
 .animate-shimmer {
   background-size: 200% 100%;
   animation: starlight-shimmer 3.2s linear infinite;

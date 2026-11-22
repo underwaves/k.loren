@@ -1,9 +1,118 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { StarChartSvg } from '../svg/CelestialMotifs';
 
 interface StarryBackgroundProps {
   themeMode?: 'night' | 'day';
 }
+
+interface DynamicGlowStar {
+  id: number;
+  top: number;
+  left: number;
+  size: number;
+  color: string;
+  duration: number;
+  isSparkle: boolean;
+}
+
+const CELESTIAL_COLORS = ['#F6E3A1', '#FFE494', '#7FDCE0', '#B9A6F0', '#FFFFFF', '#FCD34D'];
+
+/**
+ * คอมโพเนนต์ดวงดาวสุ่มเรืองแสงและเปลี่ยนดวงไปเรื่อยๆ ทั่วท้องฟ้ากลางคืน (Dynamic Shifting Night Stars)
+ * - สุ่มเลือกพิกัดใหม่ทุกๆ ~500ms
+ * - ค่อยๆ เรืองแสงสว่างวาบขึ้นมา (Fade In & Scale Up) แล้วค่อยๆ จางหายไปอย่างเป็นธรรมชาติ (Fade Out)
+ * - สลับผลัดเปลี่ยนตำแหน่งไปเรื่อยๆ ไม่ซ้ำที่เดิม ทำให้ท้องฟ้าราตรีมีชีวิตชีวาตลอดเวลา
+ */
+const DynamicNightStarfield: React.FC<{ active: boolean }> = ({ active }) => {
+  const [stars, setStars] = useState<DynamicGlowStar[]>([]);
+
+  useEffect(() => {
+    if (!active) {
+      setStars([]);
+      return;
+    }
+
+    // สร้างดาวชุดเริ่มต้น 8 ดวง
+    const initialStars: DynamicGlowStar[] = Array.from({ length: 8 }).map((_, i) => ({
+      id: Date.now() + i,
+      top: Math.floor(Math.random() * 92) + 4,
+      left: Math.floor(Math.random() * 94) + 3,
+      size: Math.random() > 0.3 ? (Math.random() > 0.5 ? 3.5 : 2.5) : 16,
+      color: CELESTIAL_COLORS[Math.floor(Math.random() * CELESTIAL_COLORS.length)],
+      duration: Math.random() * 1.6 + 2.4, // 2.4s - 4.0s
+      isSparkle: Math.random() < 0.28,
+    }));
+    setStars(initialStars);
+
+    // ตัวสุ่มเพิ่มดวงดาวใหม่และผลัดเปลี่ยนดวงไปเรื่อยๆ ทุก 550ms
+    const interval = setInterval(() => {
+      setStars((prev) => {
+        // รักษาจำนวนดวงดาวไม่ให้เกิน 22 ดวงเพื่อความลื่นไหลระดับ 60fps
+        const filtered = prev.length > 20 ? prev.slice(prev.length - 16) : prev;
+
+        const newStar: DynamicGlowStar = {
+          id: Date.now() + Math.random(),
+          top: Math.floor(Math.random() * 94) + 3,
+          left: Math.floor(Math.random() * 94) + 3,
+          size: Math.random() > 0.28 ? Math.floor(Math.random() * 2) + 2.5 : Math.floor(Math.random() * 4) + 14,
+          color: CELESTIAL_COLORS[Math.floor(Math.random() * CELESTIAL_COLORS.length)],
+          duration: Math.random() * 1.8 + 2.2, // 2.2s - 4.0s
+          isSparkle: Math.random() < 0.28,
+        };
+
+        return [...filtered, newStar];
+      });
+    }, 550);
+
+    return () => clearInterval(interval);
+  }, [active]);
+
+  if (!active || stars.length === 0) return null;
+
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+      {stars.map((star) =>
+        star.isSparkle ? (
+          <svg
+            key={star.id}
+            viewBox="0 0 24 24"
+            className="absolute pointer-events-none select-none z-10"
+            style={{
+              top: `${star.top}%`,
+              left: `${star.left}%`,
+              width: `${star.size}px`,
+              height: `${star.size}px`,
+              animation: `sparkle-random-flare ${star.duration}s ease-in-out forwards`,
+              color: star.color,
+              filter: `drop-shadow(0 0 6px ${star.color}) drop-shadow(0 0 12px ${star.color})`,
+              ['--twinkle-glow' as any]: star.color,
+            }}
+          >
+            <path
+              d="M12 0 L14 9 L23 12 L14 15 L12 24 L10 15 L1 12 L10 9 Z"
+              fill="currentColor"
+            />
+          </svg>
+        ) : (
+          <div
+            key={star.id}
+            className="absolute rounded-full pointer-events-none z-10"
+            style={{
+              top: `${star.top}%`,
+              left: `${star.left}%`,
+              width: `${star.size}px`,
+              height: `${star.size}px`,
+              backgroundColor: star.color,
+              animation: `star-random-glow ${star.duration}s ease-in-out forwards`,
+              boxShadow: `0 0 8px ${star.color}, 0 0 18px ${star.color}99`,
+              ['--twinkle-glow' as any]: star.color,
+            }}
+          />
+        )
+      )}
+    </div>
+  );
+};
 
 interface TwinkleStar {
   id: number;
@@ -162,6 +271,9 @@ export const StarryBackground: React.FC<StarryBackgroundProps> = ({
       >
         <StarChartSvg />
       </div>
+
+      {/* ดวงดาวเรืองแสงสุ่มเปลี่ยนดวงไปเรื่อยๆ ทั่วทั้งท้องฟ้ากลางคืน (Dynamic Shifting Night Stars) */}
+      <DynamicNightStarfield active={!isDay} />
 
       {/* ดวงดาวสุ่มวิบวับโหมดกลางคืน (Randomized Twinkling Stars in Night Mode) */}
       {!isDay && (
