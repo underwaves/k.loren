@@ -16,3 +16,17 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Security & build/runtime ignores
+!.env.sample
+!.env.template
+.open-next/
+.next/
+build/
+.venv/
+__pycache__/
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
